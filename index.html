@@ -36,6 +36,7 @@
   #fixBtn{background:#f2f1ee;color:#111;border-color:#f2f1ee;padding:10px 18px}
   #showAnyway{background:transparent;color:#f2f1ee;border-color:#f2f1ee;padding:10px 18px}
   #needFix{border:0;padding:7px 4px;text-decoration:underline;font-size:12px}
+  #tnameWhy{font-size:12px;line-height:1.4;color:#b00;text-align:center;max-width:560px;min-height:17px;margin-top:-6px}
   #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);max-width:520px;background:#111;color:#f2f1ee;padding:12px 16px;font-size:12px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
   #toast.on{opacity:1}
   #stage{max-height:calc(100vh - 110px);max-width:100%;aspect-ratio:2160/2700;box-shadow:0 1px 0 var(--line),0 10px 40px rgba(0,0,0,.08)}
@@ -218,6 +219,7 @@
       <button class="primary" id="export">Export JPG</button>
       <button id="needFix" style="display:none">Delete problems to download</button>
     </div>
+    <div id="tnameWhy"></div>
   </main>
 
   <aside class="right">
@@ -1461,6 +1463,13 @@ function renderUI(t, s, scheme, d){
   const avail = T.filter(x => check(x, d).ok);
   const i = avail.indexOf(t);
   document.getElementById('tname').textContent = `${t.name}  ${i >= 0 ? (i+1) + ' / ' + avail.length : L('(not a fit)', '(no entra)')}`;
+  { // say why it isn't a fit, right under the layout name
+    const r0 = check(t, d);
+    document.getElementById('tnameWhy').textContent = r0.ok ? '' : [
+      r0.drops.length ? L(`Doesn't show your ${r0.drops.join(', ')}`, `No muestra: ${r0.drops.join(', ')}`) : '',
+      r0.over.length ? L(`Can't fit: ${r0.over.join(', ')}`, `No entra: ${r0.over.join(', ')}`) : ''
+    ].filter(Boolean).join('. ') + '.';
+  }
   const r = check(t, d);
   const msgs = [];
   if (r.drops.length) msgs.push(L(`This layout doesn't show: ${r.drops.join(', ')}.`, `Este diseño no muestra: ${r.drops.join(', ')}.`));
