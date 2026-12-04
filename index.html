@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grid Machine by @mxwlsn</title>
+<link rel="stylesheet" href="https://use.typekit.net/trb0tce.css">
+<style>
+  :root{--bg:#f2f1ee;--fg:#111;--mute:#8a8a86;--line:#d9d8d3;--panel:#fafaf8}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+    font-family:neue-haas-grotesk-text,Helvetica,Arial,sans-serif;font-size:13px}
+  .app{display:grid;grid-template-columns:320px 1fr 300px;height:100vh}
+  aside{overflow:auto;padding:20px;background:var(--panel)}
+  aside.left{border-right:1px solid var(--line)}
+  aside.right{border-left:1px solid var(--line)}
+  h1{font-family:neue-haas-grotesk-display,Helvetica,Arial,sans-serif;font-weight:600;font-size:22px;letter-spacing:-.01em;margin:0 0 4px}
+  .byline{font-size:12px;margin:-2px 0 6px}
+  .lang{display:flex;gap:0;margin:10px 0 0}
+  .lang button{padding:4px 10px;font-size:11px}
+  .lang button.on{background:var(--fg);color:#fff}
+  #credit{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:20}
+  #credit.on{display:flex}
+  #credit div{background:#fff;max-width:420px;padding:24px;font-size:14px;line-height:1.5}
+  #credit p{margin:0 0 16px;white-space:pre-line}
+  h2{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px;color:var(--mute)}
+  label{display:block;margin:0 0 10px}
+  label span{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-bottom:4px}
+  input[type=text],textarea{width:100%;border:1px solid var(--line);background:#fff;padding:7px 8px;font:inherit;border-radius:0;color:var(--fg)}
+  textarea{resize:vertical;min-height:34px}
+  input[type=text]:focus,textarea:focus{outline:none;border-color:var(--fg)}
+  .hint{font-size:11px;color:var(--mute);line-height:1.4;margin:4px 0 0}
+  main{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;min-width:0}
+  #stageWrap{position:relative;display:flex;justify-content:center;max-width:100%}
+  #fixBar{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);display:flex;gap:10px}
+  #fixBtn{background:#f2f1ee;color:#111;border-color:#f2f1ee;padding:10px 18px}
+  #showAnyway{background:transparent;color:#f2f1ee;border-color:#f2f1ee;padding:10px 18px}
+  #needFix{border:0;padding:7px 4px;text-decoration:underline;font-size:12px}
+  #toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);max-width:520px;background:#111;color:#f2f1ee;padding:12px 16px;font-size:12px;line-height:1.45;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
+  #toast.on{opacity:1}
+  #stage{max-height:calc(100vh - 110px);max-width:100%;aspect-ratio:2160/2700;box-shadow:0 1px 0 var(--line),0 10px 40px rgba(0,0,0,.08)}
+  .nav{display:flex;gap:10px;align-items:center}
+  button{font:inherit;border:1px solid var(--fg);background:transparent;color:var(--fg);padding:7px 12px;cursor:pointer}
+  button.primary{background:var(--fg);color:#fff}
+  button:disabled{opacity:.3;cursor:default}
+  #tname{min-width:200px;text-align:center;font-weight:700}
+  .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .thumb{cursor:pointer;position:relative}
+  .thumb canvas{width:100%;display:block;border:1px solid var(--line)}
+  .thumb.on canvas{outline:2px solid var(--fg);outline-offset:1px}
+  .thumb.off{opacity:.35}
+  .thumb small{display:block;font-size:10px;margin-top:3px;line-height:1.25}
+  .thumb small b{display:block}
+  .warn{font-size:11px;line-height:1.4;padding:8px;border:1px solid var(--fg);margin:10px 0 0}
+  .warn:empty{display:none}
+  .row{display:flex;gap:6px}
+  .row button{flex:1;padding:7px 4px;font-size:11px}
+  .row button.on{background:var(--fg);color:#fff}
+  input[type=range]{width:100%;accent-color:#111}
+  .check{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:12px}
+  .check input{margin:0}
+  input[type=checkbox]{-webkit-appearance:none;appearance:none;width:16px;height:16px;flex:0 0 16px;margin:0;
+    border:1px solid var(--fg);background:#fff;border-radius:0;cursor:pointer;display:inline-grid;place-content:center}
+  input[type=checkbox]::after{content:"";width:9px;height:5px;border:solid #fff;border-width:0 0 1.6px 1.6px;transform:translateY(-1px) rotate(-45deg);opacity:0}
+  input[type=checkbox]:checked{background:var(--fg)}
+  input[type=checkbox]:checked::after{opacity:1}
+  input[type=checkbox]:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+  .check{cursor:pointer}
+  #photoName{font-size:11px;color:var(--mute);margin-top:6px;line-height:1.4}
+  #photoName.bad{color:#b00}
+  #magic.on{background:var(--fg);color:#fff}
+  .natag{font-weight:500;font-size:10px;letter-spacing:0;text-transform:none;color:var(--mute);margin-left:auto}
+  .natag.over{color:#b00;font-weight:700}
+  .na{opacity:.35}
+  .locked{opacity:.35;cursor:not-allowed}
+  input:disabled,select:disabled{pointer-events:none}
+  [readonly]{cursor:not-allowed}
+  .na input,.na textarea,.na select{background:transparent}
+  label:has(input:disabled),label:has(select:disabled){opacity:.35}
+  #photoHead{display:flex;gap:8px;align-items:baseline}
+  .banner{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--fg);padding:9px 10px;margin:0 0 10px;font-size:11px;line-height:1.45;background:#fff}
+  .banner span{flex:1}
+  .banner a{color:inherit;text-decoration:underline}
+  .banner button{border:0;padding:0 2px;font-size:16px;line-height:1;background:transparent}
+  .banner.ok{border-color:var(--line);color:var(--mute)}
+  .ideas{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+  .ideas b{width:100%;font-size:11px;color:var(--mute);font-weight:500}
+  .ideas button{padding:5px 8px;font-size:11px}
+  .sec{font-size:11px;font-weight:700;margin:14px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  .fontstate{font-size:11px;color:var(--mute);margin-top:6px}
+  .fontstate.bad{color:#b00}
+  .tags{font-size:10px;color:var(--mute)}
+  .lineup{margin:0 0 10px}
+  .lineup .lbl{display:block;font-size:11px;color:var(--mute);margin-bottom:4px}
+  .lrow{display:grid;grid-template-columns:1fr 1fr 28px;gap:6px;margin-bottom:6px;align-items:start}
+  .lrow button{height:34px}
+  .lrow button{padding:0;border-color:var(--line);color:var(--mute)}
+  button.small{padding:5px 10px;font-size:11px}
+  textarea{overflow:hidden}
+  textarea.one{resize:none}
+  .dt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .hm{display:flex!important;align-items:center;gap:4px;margin:0!important;color:var(--fg)!important;font-size:13px!important}
+  .hm select{padding-left:8px}
+  select,input[type=date],input[type=time]{width:100%;border:1px solid var(--line);background:#fff;padding:6px 8px;font:inherit;border-radius:0}
+  select{-webkit-appearance:none;appearance:none;padding-right:30px!important;
+    background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23111' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 10px center}
+  select:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="left">
+    <h1>Grid Machine</h1>
+    <div class="byline">by @mxwlsn</div>
+    <div class="fontstate" id="fontState">Loading fonts…</div>
+    <div class="lang" id="langBox"><button data-l="es">ES</button><button data-l="en">EN</button></div>
+
+    <div class="row" style="margin-top:18px"><button id="loadSample">Load sample text</button><button id="startAgain">Clear all text</button></div>
+    <h2>Brief</h2>
+    <div id="aiBanner" class="banner" style="display:none">
+      <span id="aiBannerText">I can help organise your information here if you’re running the latest Chrome with Gemini Nano, Chrome’s built-in AI, installed.</span>
+      <button id="aiDismiss" title="Dismiss">×</button>
+    </div>
+    <textarea id="briefText" rows="4" placeholder="Paste a brief or caption: title, date, time, place, description…"></textarea>
+    <div class="row" style="margin-top:6px"><button id="briefGo" class="primary">Organise into fields</button><button id="briefFileBtn">Upload .txt</button></div>
+    <input type="file" id="briefFile" accept=".txt,.md,text/plain" style="display:none">
+    <p class="hint" id="briefNote"></p>
+    <div id="titleIdeas" class="ideas" style="display:none"></div>
+    <h2 id="exHead">Examples for this layout</h2>
+    <div class="row"><button id="exOpt" class="primary">Show me the optimum</button></div>
+    <div class="row" style="margin-top:6px"><button id="exMax">Show me the maximum</button><button id="exMin">Show me the minimum</button></div>
+    <div class="row" style="margin-top:6px"><button id="exRestore" style="display:none">Restore my text</button></div>
+    <p class="hint" id="exNote"></p>
+    <h2>Event info</h2>
+    <label><span>Logo</span><select id="logoMode">
+      <option value="text">“cora”</option>
+      <option value="svg">Logo</option>
+      <option value="mark">Mark</option>
+      <option value="none">None</option>
+    </select></label>
+    <label><span>Title</span><textarea id="f_title" rows="2"></textarea></label>
+    <label><span>Subtitle</span><textarea id="f_subtitle" rows="1" class="one"></textarea></label>
+    <div class="dt">
+      <label><span>Date</span><input type="date" id="dh_from"></label>
+      <label><span>Until <em>optional</em></span><input type="date" id="dh_to"></label>
+    </div>
+    <div class="dt" style="grid-template-columns:3fr 1fr">
+      <label><span>Format</span><select id="dh_fmt">
+        <option value="long">A</option>
+        <option value="weekday">B</option>
+        <option value="short">C</option>
+        <option value="num">D</option>
+      </select></label>
+      <label class="check" style="margin-top:22px"><input type="checkbox" id="dh_year"> Year</label>
+    </div>
+    <div class="dt">
+      <label><span>Time</span><span class="hm"><select id="dh_h1"></select><b>:</b><select id="dh_m1"></select></span></label>
+      <label><span>Until <em>optional</em></span><span class="hm"><select id="dh_h2"></select><b>:</b><select id="dh_m2"></select></span></label>
+    </div>
+    <label><span>Time format</span><select id="dh_tfmt">
+      <option value="h">19 h</option>
+      <option value="hs">19 hs</option>
+      <option value="clock">19:00</option>
+    </select></label>
+    <p class="hint" id="dtPreview" style="margin:-2px 0 14px"></p>
+    <label><span>Venue</span><textarea id="f_venue" rows="1" class="one"></textarea></label>
+    <label><span>Address</span><textarea id="f_address" rows="2"></textarea></label>
+    <div class="lineup"><span class="lbl">Names / lineup</span>
+      <div id="lineupRows"></div>
+      <button id="addRow" class="small">+ Add row</button>
+    </div>
+    <label><span>Body text</span><textarea id="f_body" rows="3"></textarea>
+      <p class="hint">Wrap words in *asterisks* to set them grey (Bleed index).</p></label>
+    <label><span>Contact</span><textarea id="f_contact" rows="1" class="one"></textarea></label>
+    <label><span>URL</span><textarea id="f_url" rows="1" class="one"></textarea></label>
+    <label><span>Small print</span><textarea id="f_smallprint" rows="1" class="one"></textarea></label>
+    <p class="hint">Line breaks you type in Title and Address are kept.</p>
+
+    <h2 id="photoHead">Photo <b class="natag" id="photoTag"></b></h2>
+    <input type="file" id="photo" accept="image/*" style="display:none">
+    <div class="row"><button id="photoBtn">Upload photo</button></div>
+    <div class="row" style="margin-top:8px"><button id="magic">Magic fit</button><button id="clearPhoto">Remove photo</button></div>
+    <p class="sec" id="sharpLbl" style="display:none">Photo section</p>
+    <label style="margin-top:12px"><span>Film</span><select id="s_film">
+      <option value="none">No film</option>
+      <option value="portra">Kodak Portra 400</option>
+      <option value="hp5">Ilford HP5 Plus 400 (black and white)</option>
+    </select></label>
+    <label><span>Contrast <b id="v_contrast"></b></span><input type="range" id="s_contrast" min="-10" max="10" step="1"></label>
+    <label class="check" id="bgBox" style="display:none"><input type="checkbox" id="s_bg"> Photo as full-bleed background</label>
+    <div id="magicBox" style="display:none">
+      <p class="sec">Blurred section</p>
+      <label><span>Film</span><select id="d_film">
+        <option value="none">No film</option>
+        <option value="portra">Kodak Portra 400</option>
+        <option value="hp5">Ilford HP5 Plus 400 (black and white)</option>
+      </select></label>
+      <label><span>Contrast <b id="vd_contrast"></b></span><input type="range" id="d_contrast" min="-10" max="10" step="1"></label>
+      <label><span>Blur <b id="vd_blur"></b></span><input type="range" id="d_blur" min="0" max="120" step="1"></label>
+      <label><span>Zoom <b id="vd_zoom"></b></span><input type="range" id="d_zoom" min="100" max="800" step="5"></label>
+      <p class="hint" id="blurNote"></p>
+    </div>
+    <div id="photoName"></div>
+    <div class="row" style="margin-top:6px"><button id="nextPh" style="display:none">Next placeholder photo</button></div>
+    <p class="hint">Drag the photo on the poster to move it, scroll or pinch to zoom.</p>
+
+  </aside>
+
+  <main>
+    <div id="stageWrap"><canvas id="stage" width="2160" height="2700"></canvas>
+      <div id="fixBar" style="display:none"><button id="fixBtn" class="primary">Delete problems</button><button id="showAnyway">Show me anyway</button></div></div>
+    <div id="toast"></div>
+    <div id="credit"><div><p id="creditText"></p><button class="primary" id="creditOk">OK, copy credit</button><button id="creditCancel" style="margin-left:6px">Cancel</button></div></div>
+    <div class="nav">
+      <button id="prev" title="Previous layout (←)">←</button>
+      <div id="tname"></div>
+      <button id="next" title="Next layout (→)">→</button>
+      <button class="primary" id="export">Export JPG</button>
+      <button id="needFix" style="display:none">Delete problems to download</button>
+    </div>
+  </main>
+
+  <aside class="right">
+    <h2 style="margin-top:0">Layouts</h2>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="warn" id="warn"></div>
+
+    <h2>Colour</h2>
+    <div class="row" id="schemes">
+      <button data-s="light">Black / cream</button>
+      <button data-s="dark">White / black</button>
+      <button data-s="grey">Black / grey</button>
+    </div>
+
+    <h2>Adjust <em style="font-style:normal;text-transform:none;letter-spacing:0">(saved per layout)</em></h2>
+    <label><span>Headline size <b id="v_scale"></b></span><input type="range" id="s_scale" min="60" max="140" step="1"></label>
+    <label><span>Weight <b id="v_weight"></b></span><input type="range" id="s_weight" min="0" max="7" step="1"></label>
+    <label><span>Headline offset <b id="v_offset"></b></span><input type="range" id="s_offset" min="-300" max="300" step="2"></label>
+    <h2>Photo</h2>
+    <label><span>Zoom <b id="v_zoom"></b></span><input type="range" id="s_zoom" min="100" max="300" step="1"></label>
+    <label><span>Horizontal <b id="v_px"></b></span><input type="range" id="s_px" min="0" max="100" step="1"></label>
+    <label><span>Vertical <b id="v_py"></b></span><input type="range" id="s_py" min="0" max="100" step="1"></label>
+    <div class="row" style="margin-top:14px"><button id="reset">Reset layout</button></div>
+  </aside>
+</div>
+
+<script>
+/* ============================================================
+   Minimalist poster maker. Canvas 2160 x 2700, JPG export.
+   ============================================================ */
+const W = 2160, H = 2700;
+/* ---------- language: Spanish / English interface ---------- */
+let LANG = (() => { try { const v = localStorage.getItem('minimalist:lang'); if (v) return v; } catch(e){} return /^es/i.test(navigator.language || '') ? 'es' : 'en'; })();
+const L = (en, es) => (LANG === 'es' ? es : en);
+const STATIC_ES = {"Loading fonts…": "Cargando tipografías…", "Load sample text": "Cargar texto de ejemplo", "Clear all text": "Borrar todo el texto", "Organise into fields": "Ordenar en campos", "Upload .txt": "Subir .txt", "Examples for this layout": "Ejemplos para este diseño", "Show me the optimum": "Mostrame el óptimo", "Show me the maximum": "Mostrame el máximo", "Show me the minimum": "Mostrame el mínimo", "Restore my text": "Recuperar mi texto", "Event info": "Datos del evento", "Title": "Título", "Subtitle": "Subtítulo", "optional": "opcional", "Venue": "Lugar", "Address": "Dirección", "Names / lineup": "Nombres / lineup", "+ Add row": "+ Agregar fila", "Body text": "Texto", "Wrap words in *asterisks* to set them grey (Bleed index).": "Poné palabras entre *asteriscos* para que salgan en gris (Bleed index).", "Contact": "Contacto", "Small print": "Letra chica", "Line breaks you type in Title and Address are kept.": "Se respetan los saltos de línea en Título y Dirección.", "Photo": "Foto", "Upload photo": "Subir foto", "Remove photo": "Quitar foto", "Next placeholder photo": "Siguiente foto de muestra", "Drag the photo on the poster to move it, scroll or pinch to zoom.": "Arrastrá la foto en el póster para moverla; usá la rueda o pellizcá para el zoom.", "Photo section": "Sección foto", "Blurred section": "Sección desenfocada", "Film": "Película", "No film": "Sin película", "Ilford HP5 Plus 400 (black and white)": "Ilford HP5 Plus 400 (blanco y negro)", "Contrast": "Contraste", "Blur": "Desenfoque", "Photo as full-bleed background": "Foto de fondo a sangre", "None": "Ninguno", "Layouts": "Diseños", "Colour": "Color", "Black / cream": "Negro / crema", "White / black": "Blanco / negro", "Black / grey": "Negro / gris", "Adjust": "Ajustes", "(saved per layout)": "(se guarda por diseño)", "Headline size": "Tamaño del titular", "Weight": "Peso", "Headline offset": "Desplazamiento del titular", "Horizontal": "Horizontal", "Vertical": "Vertical", "Reset layout": "Restablecer diseño", "Export JPG": "Exportar JPG", "Delete problems to download": "Borrá los problemas para descargar", "Delete problems": "Borrar problemas", "Show me anyway": "Mostrame igual", "Paste a brief or caption: title, date, time, place, description…": "Pegá un brief o un texto: título, fecha, hora, lugar, descripción…", "Previous layout (←)": "Diseño anterior (←)", "Next layout (→)": "Diseño siguiente (→)", "Dismiss": "Cerrar", "Date": "Fecha", "Until": "Hasta", "Format": "Formato", "Year": "Año", "Time": "Hora", "Time format": "Formato hora", "Mark": "Isotipo", "by @mxwlsn": "por @mxwlsn"};
+const DISP = 'neue-haas-grotesk-display', TEXT = 'neue-haas-grotesk-text';
+const STACK = ', "Helvetica Neue", Helvetica, Arial, sans-serif';
+let CAP = 0.72;                         // cap height ratio, measured once fonts load
+const MARGIN = 100;                     // one margin, all layouts, all four sides
+const WEIGHTS = [100,200,300,400,500,600,700,900];
+const WEIGHT_NAMES = {100:'15 Ultra Thin',200:'25 Thin',300:'35 Extra Light',400:'45 Light',500:'55 Roman',600:'65 Medium',700:'75 Bold',900:'95 Black'};
+const SCHEMES = {
+  light:{bg:'#f3ede1', fg:'#111111'},
+  dark: {bg:'#0f0f0f', fg:'#f2f1ee'},
+  grey: {bg:'#dadada', fg:'#1d1d1d'}
+};
+const FIELDS = ['title','subtitle','date','time','venue','address','lineup','body','contact','url','smallprint'];
+const LABELS_EN = {title:'title',subtitle:'subtitle',date:'date',time:'time',venue:'venue',address:'address',lineup:'names/lineup',body:'body text',contact:'contact',url:'URL',smallprint:'small print'};
+const LABELS_ES = {title:'título',subtitle:'subtítulo',date:'fecha',time:'hora',venue:'lugar',address:'dirección',lineup:'nombres',body:'texto',contact:'contacto',url:'URL',smallprint:'letra chica'};
+const LABELS = new Proxy({}, {get:(_, k) => (LANG === 'es' ? LABELS_ES : LABELS_EN)[k]});
+
+/* ---------- logo ---------- */
+const LOGO_FILES = {svg:'logo.svg', mark:'logo-mark.svg'};
+const LOGO_SRC = {svg:`<svg id="Capa_1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 467.39 194.12"><path d="M105.3,194.11h-6.73c-54.35,0-98.57-43.46-98.57-96.88S44.22.36,98.57.36h6.73v9.7h-6.73c-49,0-88.87,39.1-88.87,87.17s39.87,87.18,88.87,87.18h6.73V194.11Z" style="fill:#010101;"/><path d="M393.34,153.35h54.84l9.76,40.45h9.45L420.69,0l-46.71,193.8h9.53M395.61,143.22l25.08-104.32,25.17,104.32H395.61Z" style="fill:#010101;"/><rect x="159.69" y="184.41" width="58.74" height="9.71" style="fill:#010101;"/><path d="M189.06,148.62c-41.33,0-74.95-33.33-74.95-74.31S147.73,0,189.06,0s74.94,33.34,74.94,74.31S230.38,148.62,189.06,148.62ZM189.06,9.64c-36.01,0-65.31,29.01-65.31,64.67s29.3,64.67,65.31,64.67,65.3-29.01,65.3-64.67S225.07,9.64,189.06,9.64Z" style="fill:#010101;"/><path d="M338.81,166.99v-23.45h-31.14c28.4-10.5,48.68-37.66,48.68-69.44,0-40.86-33.52-74.1-74.73-74.1v194.11h9.4v-40.41h38.39v13.56q.27,11.24,7.79,19.05t18.8,7.8v-9.58q-6.72,0-11.96-5.07Q338.81,174.39,338.81,166.99ZM291.02,10.3c31.47,4.52,55.72,31.4,55.72,63.8s-24.25,59.27-55.72,63.8V10.3Z" style="fill:#010101;"/></svg>`, mark:''};
+const logoImgs = {};                    // kind|colour -> Image
+const aspectOf = src => { const m = src.match(/viewBox="[\d.\s-]*?([\d.]+)\s+([\d.]+)"/); return m ? +m[1]/+m[2] : 1; };
+function logoFor(kind, color){
+  const key = kind + '|' + color;
+  if (logoImgs[key]) return logoImgs[key];
+  if (!LOGO_SRC[kind]) return null;
+  // the files carry their own fill: strip it so the logo takes the poster's colour
+  const svg = LOGO_SRC[kind].replace(/style="fill:[^"]*"/g, '').replace(/fill="#[0-9a-f]+"/gi, '').replace(/<svg\b/, `<svg fill="${color}"`);
+  const img = new Image(); img.onload = () => render();
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  img._aspect = aspectOf(LOGO_SRC[kind]);
+  return logoImgs[key] = img;
+}
+for (const k in LOGO_FILES) fetch(LOGO_FILES[k]).then(r => r.ok ? r.text() : null).then(t => {
+  if (t && t.includes('<svg')){ LOGO_SRC[k] = t.replace(/<\?xml[^>]*>/, ''); for (const x in logoImgs) if (x.startsWith(k + '|')) delete logoImgs[x]; render(); }
+}).catch(() => {});
+// Logo slot: the wordmark, the mark, the word "cora", or nothing
+let USE_SVG = false, NO_LOGO = false, LOGO_KIND = 'svg';
+const logoMode = v => v === true ? 'svg' : v === false || v == null ? 'text' : v;   // older saves stored a tickbox
+function drawLogo(ctx, c, x, y, h, align='left'){
+  if (NO_LOGO) return 0;
+  if (!USE_SVG) return keepF(ctx, () => {
+    const fs = ctx.fillStyle; ctx.fillStyle = c.fg; setF(ctx, DISP, 600, h*1.15);
+    const w = dt(ctx, 'cora', x, y + h, align); ctx.fillStyle = fs; return w;
+  });
+  const img = logoFor(LOGO_KIND, c.fg); if (!img) return 0;
+  const w = h * img._aspect;
+  if (align === 'right') x -= w;
+  if (img.complete && img.naturalWidth) ctx.drawImage(img, x, y, w, h);
+  return w;
+}
+
+/* ---------- type helpers ---------- */
+const HAS_LS = 'letterSpacing' in CanvasRenderingContext2D.prototype;
+let REC = null, NOCHECK = false, BASE_INV = new DOMMatrix();
+// Tracking is set by the font and size, not by the user.
+function trackFor(fam, size){
+  if (fam === DISP){
+    if (size >= 300) return -0.022*size;
+    if (size >= 160) return -0.016*size;
+    if (size >= 80)  return -0.008*size;
+    return 0;
+  }
+  return size < 40 ? 0.01*size : 0;
+}
+function keepF(ctx, fn){ const k = [ctx._size, ctx._ls, ctx.font]; const r = fn(); [ctx._size, ctx._ls, ctx.font] = k; return r; }
+function setF(ctx, fam, wt, size){
+  ctx.font = `${wt} ${size}px ${fam}${STACK}`;
+  ctx._ls = HAS_LS ? trackFor(fam, size) : 0;
+  ctx._size = size;
+}
+function mw(ctx, t){
+  if (HAS_LS) ctx.letterSpacing = '0px';
+  return ctx.measureText(t).width + ctx._ls * Math.max(0, [...t].length - 1);
+}
+// Optical alignment: left/right edges sit on the ink, not the glyph box.
+// Returns the ink width of the drawn line.
+function dt(ctx, t, x, y, align='left'){
+  if (HAS_LS) ctx.letterSpacing = '0px';
+  const m = ctx.measureText(t);
+  const trk = ctx._ls * Math.max(0, [...t].length - 1);
+  const inkL = m.actualBoundingBoxLeft, inkR = m.actualBoundingBoxRight + trk;
+  if (align === 'right') x -= inkR;
+  else if (align === 'center') x -= (m.width + trk)/2;
+  else x += inkL;
+  if (HAS_LS) ctx.letterSpacing = ctx._ls + 'px';
+  ctx.fillText(t, x, y);
+  if (HAS_LS) ctx.letterSpacing = '0px';
+  if (REC && !NOCHECK && t.trim()){
+    const x0 = x - m.actualBoundingBoxLeft, x1 = x + inkR, y0 = y - ctx._size*CAP*0.97, y1 = y;
+    const T = BASE_INV.multiply(ctx.getTransform());
+    const pts = [[x0,y0],[x1,y0],[x0,y1],[x1,y1]].map(([a,b]) => T.transformPoint(new DOMPoint(a, b)));
+    REC.push({t, x0:Math.min(...pts.map(p => p.x)), x1:Math.max(...pts.map(p => p.x)), y0:Math.min(...pts.map(p => p.y)), y1:Math.max(...pts.map(p => p.y))});
+  }
+  return inkL + inkR;
+}
+// greedy wrap, keeps typed line breaks
+function wrap(ctx, text, maxW){
+  const out = [];
+  for (const para of String(text).split('\n')){
+    const words = para.split(/\s+/).filter(Boolean);
+    if (!words.length){ out.push(''); continue; }
+    let line = words[0];
+    for (let i = 1; i < words.length; i++){
+      const test = line + ' ' + words[i];
+      if (mw(ctx, test) <= maxW) line = test; else { out.push(line); line = words[i]; }
+    }
+    out.push(line);
+    // no single word left alone on the last line of a paragraph
+    const n = out.length;
+    if (words.length > 2 && n > 1 && !out[n-1].includes(' ')){
+      const pw = out[n-2].split(' ');
+      if (pw.length > 2){
+        const moved = pw.pop() + ' ' + out[n-1];
+        if (mw(ctx, moved) <= maxW){ out[n-2] = pw.join(' '); out[n-1] = moved; }
+      }
+    }
+  }
+  return out;
+}
+// split into display lines: typed breaks win, else one word per line (short words stick to the next)
+function wordLines(text){
+  if (text.includes('\n')) return text.split('\n').map(s => s.trim()).filter(Boolean);
+  const words = text.split(/\s+/).filter(Boolean), out = [];
+  let carry = '';
+  for (const w of words){
+    if (w.length <= 2 && !/\d/.test(w)) { carry = carry ? carry + ' ' + w : w; continue; }
+    out.push(carry ? carry + ' ' + w : w); carry = '';
+  }
+  if (carry) { if (out.length) out[out.length-1] += ' ' + carry; else out.push(carry); }
+  return out;
+}
+// largest size (<= max) so every line fits its available width
+function fitSize(ctx, fam, wt, lines, widthFor, max){
+  let size = max;
+  for (let k = 0; k < 4; k++){
+    setF(ctx, fam, wt, size);
+    let ratio = 1;
+    lines.forEach((l, i) => { const w = mw(ctx, l); const a = widthFor(i); if (w > a) ratio = Math.min(ratio, a / w); });
+    if (ratio >= 0.999) break;
+    size = Math.floor(size * ratio);
+  }
+  setF(ctx, fam, wt, size);
+  return size;
+}
+const up = s => (s || '').toUpperCase();
+// web addresses print as www.domain.tld/path: no http(s)://, no trailing slash, www. added to a bare domain
+function wwwURL(u){
+  u = (u || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (!u || u.includes('@') || /\s/.test(u)) return u;
+  const host = u.split('/')[0];
+  const parts = host.split('.'), bare = parts.length === 2 || (parts.length === 3 && parts[1].length <= 3 && parts[2].length === 2);   // cora.com, cora.com.ar, cora.co.uk
+  return (!/^www\./i.test(host) && bare) ? 'www.' + u : u;
+}
+// Baseline offsets for stacked lines. Each step is the design's leading, opened up just enough
+// that a line's accents (À, É, Ñ…) clear the line above. rows: one array of strings per line.
+function lineSteps(ctx, rows, base){
+  const gap = ctx._size*0.06, ink = row => row.filter(Boolean).reduce((m, t) => { const k = ctx.measureText(t); return [Math.max(m[0], k.actualBoundingBoxAscent), Math.max(m[1], k.actualBoundingBoxDescent)]; }, [0, 0]);
+  const out = [0]; let prev = rows.length ? ink(rows[0]) : [0, 0];
+  for (let i = 1; i < rows.length; i++){ const cur = ink(rows[i]); out.push(out[i-1] + Math.max(base, cur[0] + prev[1] + gap)); prev = cur; }
+  return out;
+}
+const lines = s => (s || '').split(/\n|,\s*/).map(x => x.trim()).filter(Boolean);
+
+/* ---------- photo ---------- */
+let photo = null, isPlaceholder = false, placeholderImg = null;
+// placeholder.jpg in the repo stands in until a photo is uploaded
+const PLACEHOLDERS = ['placeholder.jpg', 'placeholder-2.jpg', 'placeholder-3.jpg'];
+let phIndex = 0;
+function loadPlaceholder(i){
+  phIndex = (i + PLACEHOLDERS.length) % PLACEHOLDERS.length;
+  const ph = new Image();
+  ph.onload = () => { placeholderImg = ph; if (!photo || isPlaceholder){ photo = ph; isPlaceholder = true; detail = findDetail(ph); showPhotoName(); render(); } };
+  ph.src = PLACEHOLDERS[phIndex];
+}
+loadPlaceholder(0);
+function showPhotoName(){
+  const m = document.getElementById('photoName');
+  if (isPlaceholder && photo){ m.classList.remove('bad'); m.textContent = L(`Placeholder photo ${phIndex + 1} of ${PLACEHOLDERS.length}. Upload your own to replace it.`, `Foto de muestra ${phIndex + 1} de ${PLACEHOLDERS.length}. Subí la tuya para reemplazarla.`); }
+  document.getElementById('nextPh').style.display = isPlaceholder ? '' : 'none';
+}
+
+/* film looks, made once per photo and cached */
+function filmOf(s){ const f = s.film || (s.bw ? 'hp5' : 'none'); return f === 'bw' ? 'hp5' : f; }
+function filmSrc(s){
+  const f = filmOf(s);
+  if (f === 'none') return photo;
+  photo._films = photo._films || {};
+  return photo._films[f] || (photo._films[f] = makeFilm(photo, f));
+}
+function photoSrc(s){
+  const src = filmSrc(s), c = conOf(s);
+  if (!c || HAS_FILTER) return src;
+  const key = filmOf(s) + '|' + c;
+  photo._con = photo._con || new Map();
+  if (!photo._con.has(key)){
+    const cv = document.createElement('canvas'); cv.width = src.width || src.naturalWidth; cv.height = src.height || src.naturalHeight;
+    const x = cv.getContext('2d'); x.drawImage(src, 0, 0);
+    const d = x.getImageData(0, 0, cv.width, cv.height), p = d.data, k = 1 + c/100;
+    for (let i = 0; i < p.length; i += 4) for (let j = 0; j < 3; j++) p[i+j] = Math.max(0, Math.min(255, (p[i+j] - 128)*k + 128));
+    x.putImageData(d, 0, 0);
+    photo._con.set(key, cv);
+    if (photo._con.size > 3) photo._con.delete(photo._con.keys().next().value);
+  }
+  return photo._con.get(key);
+}
+const conOf = s => Math.max(-10, Math.min(10, s.contrast || 0));
+function photoFilter(ctx, s){ if (HAS_FILTER && conOf(s)) ctx.filter = `contrast(${1 + conOf(s)/100})`; }
+function makeFilm(img, f){
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, w, h), p = d.data;
+  const amp = f === 'hp5' ? 0.06 : f === 'portra' ? 0.022 : 0;
+  const gs = Math.max(1, Math.round(Math.max(w, h)/(f === 'hp5' ? 1400 : 2200)));   // grain size follows image size
+  const hash = (a, b) => { const t = Math.sin(a*12.9898 + b*78.233)*43758.5453; return t - Math.floor(t); };
+  const cl = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const smooth = v => v*v*(3 - 2*v);
+  for (let yy = 0; yy < h; yy++){
+    const by = (yy/gs)|0;
+    for (let xx = 0; xx < w; xx++){
+      const i = (yy*w + xx)*4;
+      let r = p[i]/255, g = p[i+1]/255, b = p[i+2]/255;
+      if (f === 'bw'){
+        r = g = b = .299*r + .587*g + .114*b;
+      } else if (f === 'hp5'){
+        // panchromatic response, punchy mid-tones, lifted blacks, soft highlight roll-off
+        let v = .25*r + .62*g + .13*b;
+        v = v + 0.45*(smooth(v) - v);
+        v = 0.035 + 0.93*v;
+        r = g = b = v;
+      } else if (f === 'portra'){
+        // warm balance, gentle saturation, olive greens, lifted shadows, soft contrast, warm highlights
+        r = r*1.03 + 0.012; g = g*1.004 + 0.004; b = b*0.93 + 0.02;
+        const l0 = .299*r + .587*g + .114*b;
+        r = l0 + (r - l0)*0.86; g = l0 + (g - l0)*0.86; b = l0 + (b - l0)*0.86;
+        const mx = Math.max(r, b);
+        if (g > mx){ const k = (g - mx)*0.35; g -= k; r += k*0.5; }
+        const tone = v => { v = 0.04 + 0.93*v; return v*0.8 + 0.2*smooth(v); };
+        r = tone(r); g = tone(g); b = tone(b);
+        const l = .299*r + .587*g + .114*b;
+        if (l > 0.65){ const k = (l - 0.65)/0.35; r += 0.025*k; b -= 0.02*k; }
+        if (l < 0.3){ const k = (0.3 - l)/0.3; b += 0.012*k; g += 0.006*k; }
+      }
+      if (amp){
+        const l = .299*r + .587*g + .114*b, wgt = 1 - Math.pow(2*l - 1, 2)*0.6;
+        const n = (hash((xx/gs)|0, by) + hash(xx*0.37 + 1, yy*0.61 + 2) - 1) * amp * wgt;
+        r += n; g += n; b += n;
+      }
+      p[i] = cl(r)*255; p[i+1] = cl(g)*255; p[i+2] = cl(b)*255;
+    }
+  }
+  x.putImageData(d, 0, 0); return c;
+}
+let STAGE_SIDE = null, PHOTO_HIDDEN = false, WAS_HIDDEN = false;
+let FRAMES = {}, REC_ID = null, STAGE_PHOTO = null, detail = {x:0.5, y:0.5};
+const HAS_FILTER = (() => { const c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(2px)'; return c.filter === 'blur(2px)'; })();
+// largest scale before the photo is enlarged past its own pixels
+function baseScale(w, h){ return Math.max(w/photo.naturalWidth, h/photo.naturalHeight); }
+function maxZoom(r){ if (!photo || !r) return 300; const b = baseScale(r.w, r.h); return Math.max(100, Math.min(300, Math.floor(100/b))); }
+function blurred(ctx, src, sx, sy, sw, sh, x, y, w, h, radius){
+  if (HAS_FILTER){
+    const k = Math.abs(ctx.getTransform().a) || 1;
+    const prev = ctx.filter;
+    ctx.filter = (prev && prev !== 'none' ? prev + ' ' : '') + `blur(${Math.max(0.5, radius*k)}px)`;
+    const pad = radius*2;            // draw past the edges so the blur has no soft border
+    ctx.drawImage(src, sx, sy, sw, sh, x - pad, y - pad, w + pad*2, h + pad*2);
+    ctx.filter = prev;
+  } else {                           // fallback: scale down and back up
+    const t = document.createElement('canvas');
+    t.width = Math.max(2, Math.round(w/radius)); t.height = Math.max(2, Math.round(h/radius));
+    const tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(src, sx, sy, sw, sh, 0, 0, t.width, t.height);
+    ctx.imageSmoothingQuality = 'high'; ctx.drawImage(t, x, y, w, h);
+  }
+}
+// Magic fit: the frame splits on a grid line. Left: a zoomed detail (blur optional when sharp enough). Right: the photo.
+function magicParts(x, y, w, h, split){
+  const sx = Math.round(Math.max(x + w*0.15, Math.min(x + w*0.85, split ?? x + w*0.36)));
+  return {side:{x, y, w:sx - x, h}, main:{x:sx, y, w:x + w - sx, h}};
+}
+// zoom in the detail section, as a scale from photo pixels to poster pixels
+function detailScale(s, side, mainScale){
+  const iw = photo.naturalWidth, ih = photo.naturalHeight;
+  return Math.max(mainScale*(s.dzoom || 300)/100, side.w/iw, side.h/ih);
+}
+function drawPhoto(ctx, s, c, x, y, w, h, split){
+  if (REC_ID) FRAMES[REC_ID] = {x, y, w, h, split};
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  if (!photo){
+    ctx.fillStyle = c.line; ctx.fillRect(x, y, w, h);
+    keepF(ctx, () => { ctx.fillStyle = c.mute; setF(ctx, TEXT, 500, 40);
+    const ml = wrap(ctx, 'Para usar este diseño, primero tenés que subir una foto', Math.min(w*0.8, 900));
+    ml.forEach((l, i) => dt(ctx, l, x + w/2, y + h/2 + 14 + (i - (ml.length - 1)/2)*52, 'center')); });
+    ctx.restore(); return;
+  }
+  const src = photoSrc(s);
+  photoFilter(ctx, s);
+  const iw = photo.naturalWidth, ih = photo.naturalHeight;
+  if (s.magic){
+    const {side, main} = magicParts(x, y, w, h, split);
+    ctx.filter = 'none';
+    const b0 = Math.max(main.w/iw, main.h/ih);
+    const mb = b0 <= 1 ? Math.min(b0*(s.zoom/100), 1) : b0;
+    const mw_ = iw*mb, mh_ = ih*mb;
+    // detail section first, running a few pixels under the photo so no seam shows
+    const sd = {...s, film:s.dfilm || filmOf(s), contrast:s.dcontrast || 0};
+    const ds = detailScale(s, side, mb), sw = (side.w + 4)/ds, sh = side.h/ds;
+    const cx = s.dcx ?? detail.x, cy = s.dcy ?? detail.y;
+    const sx0 = Math.min(Math.max(0, cx*iw - sw/2), iw - sw), sy0 = Math.min(Math.max(0, cy*ih - sh/2), ih - sh);
+    const blur = ds > 1 ? Math.max(20, s.blur ?? 40) : (s.blur ?? 40);    // enlarged past its pixels: blur stays on
+    ctx.save(); ctx.beginPath(); ctx.rect(side.x, side.y, side.w + 4, side.h); ctx.clip(); photoFilter(ctx, sd);
+    const dsrc = photoSrc(sd);
+    if (blur > 0) blurred(ctx, dsrc, sx0, sy0, sw, sh, side.x, side.y, side.w + 4, side.h, blur);
+    else ctx.drawImage(dsrc, sx0, sy0, sw, sh, side.x, side.y, side.w + 4, side.h);
+    ctx.restore();
+    // sharp section on top: same crop, drag and zoom as a normal photo
+    ctx.save(); ctx.beginPath(); ctx.rect(main.x, main.y, main.w, main.h); ctx.clip(); photoFilter(ctx, s);
+    ctx.drawImage(src, main.x + (main.w - mw_)*(s.px/100), main.y + (main.h - mh_)*(s.py/100), mw_, mh_);
+    ctx.restore();
+    if (ctx.canvas === stage){ STAGE_PHOTO = {...main, dw:mw_, dh:mh_}; STAGE_SIDE = {...side, ds}; }
+    ctx.restore(); return;
+  }
+  const b0 = Math.max(w/iw, h/ih);
+  const base = b0 <= 1 ? Math.min(b0*(s.zoom/100), 1) : b0;   // never enlarge past the photo's own pixels
+  const dw = iw*base, dh = ih*base;
+  const dx = x + (w - dw) * (s.px/100), dy = y + (h - dh) * (s.py/100);
+  ctx.drawImage(src, dx, dy, dw, dh);
+  if (ctx.canvas === stage) STAGE_PHOTO = {x, y, w, h, dw, dh};
+  ctx.restore();
+}
+
+// the whole photo, uncropped, as large as fits (never past its own pixels), centred in a box
+function drawWhole(ctx, s, x, y, w, h){
+  const iw = photo.naturalWidth, ih = photo.naturalHeight;
+  const k = Math.min(w/iw, h/ih, 1), dw = iw*k, dh = ih*k;
+  ctx.save(); photoFilter(ctx, s); ctx.drawImage(photoSrc(s), x + (w - dw)/2, y + (h - dh)/2, dw, dh); ctx.restore();
+}
+/* ---------- grid ---------- */
+function gridLines(ctx, c, xs, ys){
+  ctx.save(); ctx.strokeStyle = c.line; ctx.lineWidth = 3;
+  ctx.beginPath();
+  xs.forEach(x => { ctx.moveTo(x, 0); ctx.lineTo(x, H); });
+  ys.forEach(y => { ctx.moveTo(0, y); ctx.lineTo(W, y); });
+  ctx.stroke(); ctx.restore();
+}
+function cols(M, n){ const cw = (W - 2*M)/n; return Array.from({length:n+1}, (_, i) => M + i*cw); }
+
+/* ============================================================
+   TEMPLATES
+   fields: what the layout can show. limits: max chars / rows.
+   ============================================================ */
+const T = [];
+const TAGS_ES = {stack:'solo tipografía', corners:'foto opcional, cualquier formato', bleed:'1 foto · título largo', workshop:'solo tipografía · texto largo', exhibition:'1 foto · número grande', zurich:'listados · solo tipografía', product:'1 foto · logotipo', darkphoto:'1 foto · nombres', modular:'solo tipografía · celdas'};
+
+/* 1 — Stack */
+T.push({
+  id:'stack', bgPhoto:true, min:['title','date'], name:'Stack', tags:'type only',
+  fields:['title','subtitle','date','time','venue','address','lineup','contact','url','smallprint'],
+  limits:{title:36, subtitle:30, lineup:3}, photo:false,
+  defaults:{scale:100, weight:4, margin:70, offset:0, grid:false, scheme:'light'},
+  draw(ctx, d, s, c){
+    if (!d.title && d.subtitle) d = {...d, title:d.subtitle, subtitle:''};
+    const M = s.margin, CW = W - 2*M, wt = WEIGHTS[s.weight];
+    const tl = wordLines(up(d.title));
+    const half = Math.ceil(tl.length/2), ind = tl.length > 1 ? CW*0.36 : 0;
+    const indent = i => (i >= half ? ind : 0);
+    const slN = d.subtitle ? wordLines(up(d.subtitle)).length : 0;
+    const bN = Math.max([d.date, d.time].filter(Boolean).length, Math.min(4, [d.venue, lines(d.address)[0], ...d.lineup.map(r => r.name)].filter(Boolean).length));
+    const units = CAP + 0.86*Math.max(0, tl.length - 1) + (slN ? 0.5 + 0.86*slN : 0) + 0.6 + 0.86*bN;
+    const size = Math.min(fitSize(ctx, DISP, wt, tl, i => CW - indent(i), 330*s.scale/100), Math.floor((H - 2*M)/units));
+    setF(ctx, DISP, wt, size);
+    const lead = size*0.86;
+    let y = M + size*CAP + s.offset;
+    ctx.fillStyle = c.fg;
+    const tst = lineSteps(ctx, tl.map(l => [l]), lead);
+    tl.forEach((l, i) => { dt(ctx, l, M + indent(i), y + tst[i]); });
+    // side note in the empty left area beside the indented lines
+    let noteY = y + (tst[half] ?? half*lead) - size*CAP + 10;
+    if (ind){
+      setF(ctx, TEXT, 500, 30); ctx.fillStyle = c.mute;
+      let ny = noteY + 26;
+      if (d.smallprint){ wrap(ctx, d.smallprint, ind - 60).forEach(l => { dt(ctx, l, M, ny); ny += 36; }); }
+      if (s.logo){ drawLogo(ctx, c, M, ny + 10, 70); }
+    }
+    y += tl.length ? tst[tl.length - 1] : 0;
+    if (d.subtitle){
+      setF(ctx, DISP, wt, size); ctx.fillStyle = c.fg;
+      const sl = wordLines(up(d.subtitle));
+      const ss = fitSize(ctx, DISP, wt, sl, () => CW, size);
+      const sst = lineSteps(ctx, sl.map(l => [l]), ss*0.86);
+      y += size*0.5 + ss*0.86;
+      sl.forEach((l, i) => dt(ctx, l, M, y + sst[i]));
+    }
+    // bottom block
+    const leftRaw = [d.date, d.time].filter(Boolean).flatMap(x => x.split('\n'));
+    const right = [up(d.venue), ...lines(up(d.address)).slice(0,1), ...d.lineup.map(r => up(r.name))].filter(Boolean).slice(0,4);
+    if (leftRaw.length || right.length){
+      setF(ctx, DISP, wt, size);
+      let bs = right.length ? fitSize(ctx, DISP, wt, right, () => CW*0.6, size) : size;
+      // long dates wrap in their column rather than shrinking the whole block
+      bs = Math.max(bs, 0);
+      setF(ctx, DISP, wt, bs);
+      let left = leftRaw.flatMap(x => wrap(ctx, x, CW*0.38));
+      while (left.length > Math.max(3, right.length) && bs > 60){ bs = Math.floor(bs*0.9); setF(ctx, DISP, wt, bs); left = leftRaw.flatMap(x => wrap(ctx, x, CW*0.38)); }
+      const n = Math.max(left.length, right.length);
+      ctx.fillStyle = c.fg;
+      const bl = bs*0.86, bst = lineSteps(ctx, Array.from({length:n}, (_, i) => [left[i], right[i]]), bl);
+      const top = H - M - bst[n - 1];
+      left.forEach((l, i) => dt(ctx, l, M, top + bst[i]));
+      right.forEach((l, i) => dt(ctx, l, W - M, top + bst[i], 'right'));
+      const cap = [d.contact, d.url].filter(Boolean);
+      if (cap.length){
+        setF(ctx, TEXT, 500, 30); ctx.fillStyle = c.mute;
+        const cy = left.length < n ? H - M - (cap.length - 1)*36 : top - bs*CAP - 40 - (cap.length - 1)*36;
+        cap.forEach((l, i) => dt(ctx, l, M, cy + i*36));
+      }
+    }
+    if (s.logo && !ind){ drawLogo(ctx, c, W - M, M, 70, 'right'); }
+  }
+});
+
+/* 2 — Corners */
+T.push({
+  id:'corners', min:['title'], name:'Corners', tags:'optional photo, any shape', photoOptional:true,
+  fields:['title','subtitle','date','time','venue','address','contact','url','smallprint','body'],
+  limits:{title:36, subtitle:30, body:140, smallprint:50}, photo:false,
+  defaults:{scale:100, weight:5, margin:60, offset:0, grid:false, scheme:'light'},
+  draw(ctx, d, s, c){
+    const M = s.margin, wt = WEIGHTS[s.weight], CW = W - 2*M;
+    const S = Math.round(88*s.scale/100), L = S*0.92;
+    const TW = W*0.45;                              // title column, from the left margin
+    ctx.fillStyle = c.fg;
+    setF(ctx, DISP, wt, S);
+    const tl = (d.title ? wrap(ctx, up(d.title), TW) : []);
+    if (d.subtitle) tl.push(...wrap(ctx, up(d.subtitle), TW));
+    let y = M + S*CAP + s.offset;
+    tl.forEach((l, i) => dt(ctx, l, M, y + i*L));
+    const titleBottom = y + Math.max(0, tl.length - 1)*L;
+    // top right
+    setF(ctx, DISP, wt, S);
+    const trW = W - M - (M + TW) - 60;
+    const tr = [up(d.date), up(d.time), up(d.url)].filter(Boolean).flatMap(x => wrap(ctx, x, trW));
+    tr.forEach((l, i) => dt(ctx, l, W - M, y + (i + (d.smallprint ? 1 : 0))*L, 'right'));
+    const trBottom = tr.length ? y + (tr.length - 1 + (d.smallprint ? 1 : 0))*L : 0;
+    if (d.smallprint){ setF(ctx, TEXT, 700, Math.round(S*0.36)); dt(ctx, d.smallprint, W - M, M + S*0.36*CAP, 'right'); }
+    // tiny body note under the title
+    let noteBottom = titleBottom;
+    if (d.body){
+      setF(ctx, TEXT, 700, 26);
+      const ny = Math.max(H*0.3, titleBottom + 120);
+      const nl = wrap(ctx, d.body, W*0.34);
+      nl.forEach((l, i) => dt(ctx, l, M, ny + i*34));
+      noteBottom = ny + (nl.length - 1)*34;
+    }
+    // bottom row: venue left, address right, each in its own column
+    setF(ctx, DISP, wt, S);
+    const colA = CW*0.46, colB = CW - colA - 60;
+    const bl = d.venue ? wrap(ctx, up(d.venue), colA) : [];
+    const br = lines(up(d.address)).flatMap(x => wrap(ctx, x, colB));
+    const nb = Math.max(bl.length, br.length);
+    const by = H - M - Math.max(0, nb - 1)*L;
+    bl.forEach((l, i) => dt(ctx, l, M, by + i*L));
+    br.forEach((l, i) => dt(ctx, l, W - M, by + i*L, 'right'));
+    // optional photo: whole image, any shape, centred in the open middle of the grid
+    if (photo && !isPlaceholder){   // optional photo: only a real upload, never the placeholder
+      const inset = Math.max(S*0.72, S*0.9*2.6) + 80;      // clear of the vertical contact and the logo
+      const ax = M + inset, aw = W - 2*M - 2*inset;
+      const ay = Math.max(titleBottom, trBottom, noteBottom) + 120;
+      const ah = (nb ? by - S*CAP : H - M) - 120 - ay;
+      if (aw > 100 && ah > 100) drawWhole(ctx, s, ax, ay, aw, ah);
+    }
+    // vertical contact on the left margin, between the note and the bottom row
+    if (d.contact){
+      const start = (nb ? by - S*CAP : H - M) - 100, end = noteBottom + 100;
+      const cs = fitSize(ctx, DISP, wt, [up(d.contact)], () => Math.max(100, start - end), S);
+      ctx.save(); ctx.translate(M + cs*CAP, start); ctx.rotate(-Math.PI/2);
+      dt(ctx, up(d.contact), 0, 0); ctx.restore();
+    }
+    if (s.logo) drawLogo(ctx, c, W - M, H*0.46, S*0.9, 'right');
+  }
+});
+
+/* 3 — Bleed index */
+T.push({
+  id:'bleed', min:['title'], name:'Bleed index', tags:'1 photo · long title',
+  fields:['title','subtitle','date','time','venue','address','body','smallprint'],
+  limits:{title:80, subtitle:50, body:280}, photo:true,
+  defaults:{scale:100, weight:6, margin:60, offset:0, grid:true, scheme:'light', zoom:100, px:50, py:50},
+  draw(ctx, d, s, c){
+    const M = s.margin, wt = WEIGHTS[s.weight], X = cols(M, 12);
+    let Ts = Math.round(420*s.scale/100);
+    const title = (d.title || '').replace(/\n/g,' ');
+    const x0 = -Ts*0.03, run = W - x0;
+    setF(ctx, DISP, wt, Ts);
+    let n = Math.ceil(mw(ctx, title)/run);
+    while (n > 3 && Ts > 120){ Ts = Math.floor(Ts*0.9); setF(ctx, DISP, wt, Ts); n = Math.ceil(mw(ctx, title)/run); }
+    const lead = Ts*0.98;
+    const y0 = M + Ts*CAP + s.offset;
+    ctx.fillStyle = c.fg;
+    NOCHECK = true;
+    for (let i = 0; i < n; i++) dt(ctx, title, x0 - i*run, y0 + i*lead);
+    NOCHECK = false;
+    // body paragraph with *grey* words, laid out first so the picture can fill the space above it
+    const bs = 92, bl = bs*1.02;
+    let rows = [], sp = 0;
+    if (d.bodyRich){
+      setF(ctx, DISP, 600, bs);
+      sp = mw(ctx, ' ');
+      const words = d.bodyRich.split(/\s+/).filter(Boolean);
+      let grey = false; const toks = words.map(w => {
+        let g = grey;
+        if (w.startsWith('*')){ g = true; grey = true; w = w.slice(1); }
+        if (w.endsWith('*') || w.endsWith('*,') || w.endsWith('*.')){ grey = false; w = w.replace('*',''); }
+        return {w, g};
+      });
+      let row = [], rw = 0;
+      toks.forEach(t => { const tw = mw(ctx, t.w); if (row.length && rw + sp + tw > W - 2*M){ rows.push(row); row = []; rw = 0; } rw += (row.length ? sp : 0) + tw; row.push({...t, tw}); });
+      if (row.length) rows.push(row);
+      const L = rows.length;
+      if (L > 1 && rows[L-1].length === 1 && rows[L-2].length > 2){
+        const m = rows[L-2][rows[L-2].length - 1];
+        if (m.tw + sp + rows[L-1][0].tw <= W - 2*M){ rows[L-2].pop(); rows[L-1].unshift(m); }
+      }
+    }
+    const by = H - M - Math.max(0, rows.length - 1)*bl;               // first body baseline
+    const bodyTop = rows.length ? by - bs*CAP : H - M;
+    const spY = rows.length ? bodyTop - 48 : H - M;                     // small print baseline
+    const blockTop = d.smallprint ? spY - 26*CAP : bodyTop;
+    // picture row: grows to fill the space between the title and the text below
+    const top = n ? y0 + (n - 1)*lead + Ts*0.3 + 60 : M + s.offset;
+    const ix = X[3], iw = X[9] - X[3];
+    const ih = Math.max(300, blockTop - 100 - top);
+    drawPhoto(ctx, s, c, ix, top, iw, ih, X[5]);
+    if (s.logo) drawLogo(ctx, c, M, top, 56);
+    // left: date and time sit on the bottom of the picture
+    ctx.fillStyle = c.fg;
+    let dateCap = 0;
+    if (d.date){ const dl0 = d.date.split('\n')[0]; const fs = fitSize(ctx, DISP, 600, [dl0], () => X[3] - M - 30, 100); dt(ctx, dl0, M, top + ih); dateCap = fs*CAP; }
+    setF(ctx, TEXT, 500, 28); ctx.fillStyle = c.mute;
+    if (d.time) dt(ctx, d.time, M, top + ih - (dateCap ? dateCap + 36 : 0));
+    // right: subtitle and caption hang from the top of the picture
+    const rx = X[9] + 24, rw2 = X[12] - X[9] - 30;
+    let ry = top;
+    ctx.fillStyle = c.fg;
+    if (d.subtitle){
+      setF(ctx, DISP, 600, 76);
+      wrap(ctx, d.subtitle, rw2).forEach((l, i) => { ry = top + 76*CAP + i*76; dt(ctx, l, rx, ry); });
+      ry += 50;
+    }
+    setF(ctx, TEXT, 500, 28); ctx.fillStyle = c.mute;
+    const cap = [d.venue, ...lines(d.address)].filter(Boolean).join(', ');
+    if (cap) wrap(ctx, '( ' + cap + ' )', rw2).forEach((l, i) => { dt(ctx, l, rx, (d.subtitle ? ry : top + 28*CAP) + i*38); });
+    // body and small print
+    setF(ctx, DISP, 600, bs);
+    rows.forEach((r, i) => { let x = M; r.forEach(t => { ctx.fillStyle = t.g ? c.mute : c.fg; dt(ctx, t.w, x, by + i*bl); x += t.tw + sp; }); });
+    if (d.smallprint){ setF(ctx, TEXT, 500, 26); ctx.fillStyle = c.mute; dt(ctx, d.smallprint, M, spY); }
+  }
+});
+
+/* 4 — Workshop */
+T.push({
+  id:'workshop', bgPhoto:true, min:['title','date'], name:'Workshop', tags:'type only · long body',
+  fields:['title','subtitle','body','lineup','date','time','venue','address','contact','url','smallprint'],
+  limits:{title:30, subtitle:60, body:240, lineup:6, smallprint:70}, photo:false,
+  defaults:{scale:100, weight:4, margin:70, offset:0, grid:false, scheme:'light'},
+  draw(ctx, d, s, c){
+    if (!d.title && d.subtitle) d = {...d, title:d.subtitle, subtitle:''};
+    const M = s.margin, CW = W - 2*M, wt = WEIGHTS[s.weight];
+    const X2 = M + CW*0.32, X3 = M + CW*0.6;
+    const tl = wordLines(up(d.title));
+    let size = fitSize(ctx, DISP, wt, tl, () => CW, 330*s.scale/100);
+    // measure the flow, then shrink the headline if it would run into the date block
+    setF(ctx, DISP, 500, 112); const subN = d.subtitle ? wrap(ctx, d.subtitle, W - M - X2).length : 0;
+    setF(ctx, TEXT, 500, 56); const bodyN = d.body ? wrap(ctx, d.body, (W - M - X2)*0.9).length : 0;
+    const dlN = (d.date || '').split('\n').filter(Boolean).length;
+    const dsz = dlN ? fitSize(ctx, DISP, 500, d.date.split('\n').filter(Boolean), () => X3 - M - 60, 150) : 150;
+    const dateTop = H - M - 130 - 66*CAP - 60 - Math.max(0, dlN - 1)*dsz*0.9 - dsz*CAP;
+    const rest = (subN ? subN*117.6 + 40 : 0) + (bodyN ? 30 + bodyN*72.8 : 0) + (d.lineup.length ? 100 + (d.lineup.length - 1)*64 : 0) + 80;
+    for (let k = 0; k < 20; k++){
+      const end = M + size*CAP + Math.max(0, tl.length - 1)*size*0.84 + size*0.25 + rest;
+      if (end <= dateTop || size < 100) break;
+      size = Math.floor(size*0.93);
+    }
+    setF(ctx, DISP, wt, size);
+    const lead = size*0.84;
+    let y = M + size*CAP + s.offset;
+    ctx.fillStyle = c.fg;
+    const wst = lineSteps(ctx, tl.map(l => [l]), lead);
+    tl.forEach((l, i) => dt(ctx, l, M, y + wst[i]));
+    y += (tl.length ? wst[tl.length - 1] : 0) + size*0.25;
+    if (d.subtitle){
+      setF(ctx, DISP, 500, 112);
+      wrap(ctx, d.subtitle, W - M - X2).forEach(l => { y += 112*1.05; dt(ctx, l, X2, y); });
+      y += 40;
+    }
+    if (d.body){
+      setF(ctx, TEXT, 500, 56); y += 30;
+      wrap(ctx, d.body, (W - M - X2)*0.9).forEach(l => { y += 56*1.3; dt(ctx, l, X2, y); });
+    }
+    // lineup
+    let ly = Math.min(Math.max(y + 140, H*0.6), Math.max(y + 100, dateTop - 80 - (d.lineup.length - 1)*64));
+    if (d.lineup.length){
+      setF(ctx, TEXT, 500, 50);
+      d.lineup.forEach((r, i) => { dt(ctx, r.name, M, ly + i*64); if (r.detail) dt(ctx, r.detail, X2, ly + i*64); });
+    }
+    if (s.logo) drawLogo(ctx, c, W - M, ly - 50*CAP, 80, 'right');
+    // footer
+    const fb = H - M;
+    setF(ctx, TEXT, 500, 34);
+    if (d.smallprint) dt(ctx, d.smallprint, M, fb);
+    const fr = [d.contact, d.url].filter(Boolean).join('    ');
+    if (fr) dt(ctx, fr, W - M, fb, 'right');
+    const vy = fb - 130;
+    setF(ctx, DISP, 500, 66);
+    const vline = [d.venue, ...lines(d.address)].filter(Boolean).join(', ');
+    if (vline) dt(ctx, vline, M, vy);
+    const dl = (d.date || '').split('\n').filter(Boolean);
+    let tlines = (d.time || '').includes('\n') ? d.time.split('\n') : (d.time || '').split(/\s*[–-]\s*/).filter(Boolean);
+    if (tlines.length === 2) tlines = [tlines[0] + '–', tlines[1]];
+    else if (/ a /.test(d.time || '')){ const [t1, t2] = d.time.split(' a '); tlines = [t1 + ' a', t2]; }   // "12:30 a 17:30 hs" on two lines
+    const ds = dl.length ? fitSize(ctx, DISP, 500, dl, () => X3 - M - 60, 150) : 150;
+    setF(ctx, DISP, 500, ds);
+    const dbot = vy - 66*CAP - 60;
+    dl.forEach((l, i) => dt(ctx, l, M, dbot - (dl.length - 1 - i)*ds*0.9));
+    tlines.forEach((l, i) => dt(ctx, l, X3, dbot - (tlines.length - 1 - i)*ds*0.9));
+  }
+});
+
+/* 5 — Exhibition */
+T.push({
+  id:'exhibition', min:['title','date'], name:'Exhibition', tags:'1 photo · big numeral',
+  fields:['title','subtitle','date','time','venue','address','contact','url','smallprint'],
+  limits:{title:70, subtitle:70, smallprint:40}, photo:true,
+  defaults:{scale:100, weight:6, margin:110, offset:0, grid:false, scheme:'grey', zoom:100, px:50, py:50},
+  draw(ctx, d, s, c){
+    const M = s.margin, CW = W - 2*M, wt = WEIGHTS[s.weight];
+    ctx.fillStyle = c.fg;
+    setF(ctx, TEXT, 500, 36);
+    const label = d.smallprint || d.venue || '';
+    if (label) dt(ctx, label, M, M + 36*CAP);
+    const num0 = ((d.date || '').match(/\d+/) || [''])[0], num = num0 ? num0.padStart(2, '0') : '';   // always two digits: 2 → 02
+    const ns = Math.round(460*s.scale/100);
+    setF(ctx, DISP, 700, ns);
+    const nw = num ? mw(ctx, num) : 0;
+    let numBottom = M;
+    if (num){
+      const nb = M + ns*CAP + s.offset, inkW = dt(ctx, num, W - M, nb, 'right'); numBottom = nb;
+      // the month in full, set to the width of the numeral, right under it
+      if (d.month){
+        const ms = fitSize(ctx, DISP, 700, [d.month], () => inkW, 400);
+        numBottom = nb + ms*0.25 + ms*CAP;
+        dt(ctx, d.month, W - M, numBottom, 'right');
+      }
+    }
+    const ts = Math.round(118*s.scale/100);
+    setF(ctx, DISP, wt, ts);
+    let y = M + 36 + 90 + ts*CAP + s.offset;
+    const tw = Math.min(CW*0.66, CW - nw - 80);
+    (d.title ? wrap(ctx, d.title, tw) : []).forEach(l => { dt(ctx, l, M, y); y += ts*1.02; });
+    if (d.subtitle){ setF(ctx, DISP, 400, ts); wrap(ctx, d.subtitle, tw).forEach(l => { dt(ctx, l, M, y); y += ts*1.02; }); }
+    const ry = Math.max(H*0.41, y + 40, numBottom + 80);
+    ctx.fillRect(M, ry, CW, 3);
+    const colsT = [
+      [d.venue, ...lines(d.address)],
+      [d.date && d.date.replace(/\n/g,' '), d.time],
+      [d.contact, d.url]
+    ];
+    colsT.forEach((col, i) => {
+      const f = col.filter(Boolean); let cy = ry + 64;
+      f.forEach((t, j) => { setF(ctx, TEXT, j ? 500 : 700, 32); wrap(ctx, t, CW/3 - 40).forEach(l => { dt(ctx, l, M + i*CW/3, cy); cy += 42; }); });
+    });
+    if (s.logo) drawLogo(ctx, c, M, ry - 60 - 64, 64);
+    const iy = ry + 64 + 42*4 + 30;
+    drawPhoto(ctx, s, c, M, iy, CW, H - M - iy, M + CW/3);
+  }
+});
+
+/* 6 — Zürich */
+T.push({
+  id:'zurich', bgPhoto:true, min:['title','date'], name:'Zürich', tags:'listings · type only',
+  fields:['title','subtitle','date','time','venue','lineup','smallprint'],
+  limits:{title:24, subtitle:30, lineup:16}, photo:false,
+  defaults:{scale:100, weight:5, margin:60, offset:0, grid:false, scheme:'dark'},
+  draw(ctx, d, s, c){
+    const M = s.margin, wt = WEIGHTS[s.weight], X = cols(M, 4);
+    ctx.fillStyle = c.fg;
+    // listings
+    // listings in rows: every entry in a row shares one rule, set under the longest entry
+    const per = Math.max(1, Math.ceil(d.lineup.length/4));
+    const cw = X[1] - X[0] - 30;
+    const cells = d.lineup.map((r, i) => {
+      setF(ctx, TEXT, 700, 34); const nl = wrap(ctx, r.name, cw);
+      setF(ctx, TEXT, 500, 34); const dl = r.detail ? wrap(ctx, r.detail, cw) : [];
+      return {col:Math.floor(i/per), k:i % per, nl, dl, n:nl.length + dl.length};
+    });
+    let rowY = M + 34*CAP;
+    for (let k = 0; k < per; k++){
+      const row = cells.filter(c0 => c0.k === k); if (!row.length) continue;
+      const lines = Math.max(...row.map(c0 => c0.n));
+      row.forEach(c0 => {
+        let y = rowY;
+        setF(ctx, TEXT, 700, 34); c0.nl.forEach(l => { dt(ctx, l, X[c0.col] + 4, y); y += 41; });
+        setF(ctx, TEXT, 500, 34); c0.dl.forEach(l => { dt(ctx, l, X[c0.col] + 4, y); y += 41; });
+        ctx.fillRect(X[c0.col] + 4, rowY + lines*41 - 26, cw, 2);
+      });
+      rowY += lines*41 + 14;
+    }
+    // bottom stack, built bottom-up
+    const sc = s.scale/100;
+    const stack = [];
+    // small lines keep their size and wrap in their column rather than shrinking to one line
+    if (d.smallprint) stack.push({t:d.smallprint, x:X[1], size:72, w:500, wrapW:W - M - X[1]});
+    if (d.subtitle) stack.push({t:d.subtitle, x:X[2], size:80, w:500, wrapW:W - M - X[2]});
+    if (d.venue) stack.push({t:d.venue, x:X[1], size:200*sc, w:wt, fit:W - M - X[1]});
+    if (d.title) stack.push({t:d.title, x:M, size:380*sc, w:wt, fit:W - 2*M});
+    if (d.date) stack.push({t:d.date.replace(/\n/g,' '), x:X[1], size:640*sc, w:wt, fit:W - M - X[1]});
+    stack.forEach(o => {
+      if (o.fit){ o.size = fitSize(ctx, DISP, o.w, [o.t], () => o.fit, o.size); o.lines = [o.t]; }
+      else { setF(ctx, DISP, o.w, o.size); o.lines = wrap(ctx, o.t, o.wrapW); }
+    });
+    let y = H - M + s.offset;
+    // time: bottom-left corner, on the date's baseline, same weight as the small lines
+    if (d.time){ setF(ctx, DISP, 500, 72); const tl = (d.time || '').split('\n'); const tw = X[1] - M - 40;
+      fitSize(ctx, DISP, 500, tl, () => tw, 72); tl.forEach((l, j) => dt(ctx, l, M, y - (tl.length - 1 - j)*ctx._size*1.05)); }
+    for (let i = stack.length - 1; i >= 0; i--){
+      const o = stack[i], lead = o.size*1.05;
+      setF(ctx, DISP, o.w, o.size);
+      o.lines.forEach((l, j) => dt(ctx, l, o.x, y - (o.lines.length - 1 - j)*lead));
+      if (o.t === (d.venue || '') && d.venue) drawLogo(ctx, c, M, y - o.size*CAP, o.size*CAP*0.9);
+      const nxt = stack[i-1];
+      if (nxt) y -= (o.lines.length - 1)*lead + o.size*CAP + Math.max(40, nxt.size*0.24);
+    }
+    if (!d.venue) drawLogo(ctx, c, W - M, H*0.45, 90, 'right');
+  }
+});
+
+/* 7 — Product */
+T.push({
+  id:'product', min:['title'], name:'Product', tags:'1 photo · wordmark',
+  fields:['title','subtitle','date','time','venue','address','contact','url'],
+  limits:{title:50, subtitle:60}, photo:true,
+  defaults:{scale:100, weight:4, margin:90, offset:0, grid:false, scheme:'light', zoom:100, px:50, py:50},
+  draw(ctx, d, s, c){
+    const M = s.margin, CW = W - 2*M, wt = WEIGHTS[s.weight];
+    ctx.fillStyle = c.fg;
+    drawLogo(ctx, c, M, M, 110);
+    const tx = M + CW*0.36, ts = Math.round(150*s.scale/100);
+    setF(ctx, DISP, wt, ts);
+    const tl = d.title ? wrap(ctx, d.title, W - M - tx) : [];
+    const sub = d.subtitle ? (setF(ctx, DISP, wt, ts*0.5), wrap(ctx, d.subtitle, W - M - tx)) : [];
+    const infoY = H*0.3;
+    let y = infoY - 80 - sub.length*ts*0.55 - (tl.length - 1)*ts*1.0 + s.offset;
+    setF(ctx, DISP, wt, ts);
+    tl.forEach(l => { dt(ctx, l, tx, y); y += ts; });
+    if (sub.length){ setF(ctx, DISP, wt, ts*0.5); ctx.fillStyle = c.mute; y += ts*0.05 - ts*0.45; sub.forEach(l => { dt(ctx, l, tx, y); y += ts*0.55; }); ctx.fillStyle = c.fg; }
+    setF(ctx, TEXT, 500, 30);
+    const cx3 = M + CW*0.72;
+    const col = (items, x, w, align) => { let yy = infoY; items.filter(Boolean).forEach(t => wrap(ctx, t, w).forEach(l => { dt(ctx, l, x, yy, align); yy += 38; })); return yy; };
+    const e1 = col([d.venue, lines(d.address).join(', ')], M, tx - M - 50);
+    const e2 = col([d.date && d.date.replace(/\n/g,' '), d.time], tx, cx3 - tx - 50);
+    const e3 = col([d.contact, d.url], W - M, W - M - cx3, 'right');
+    const iy = Math.max(e1, e2, e3) - 38 + 50;
+    drawPhoto(ctx, s, c, M, iy, CW, H - M - iy, tx);
+  }
+});
+
+/* 8 — Dark photo */
+T.push({
+  id:'darkphoto', min:['date','lineup'], name:'Dark photo', tags:'1 photo · names',
+  fields:['title','date','time','venue','address','lineup','contact','url','smallprint'],
+  limits:{title:40, lineup:3}, photo:true,
+  defaults:{scale:100, weight:4, margin:80, offset:0, grid:false, scheme:'dark', zoom:100, px:50, py:50, film:'hp5'},
+  draw(ctx, d, s, c){
+    const M = s.margin, CW = W - 2*M, wt = WEIGHTS[s.weight];
+    const ph = {x:W*0.4, y:H*0.5, w:W - M - W*0.4, h:H*0.31};
+    ctx.fillStyle = c.fg;
+    // date
+    const dl = (d.date || '').split('\n').filter(Boolean);
+    const ds = fitSize(ctx, DISP, wt, dl, () => CW*0.75, 320*s.scale/100);
+    let y = M + ds*CAP;
+    dl.forEach((l, i) => dt(ctx, l, M, y + i*ds*0.9));
+    y += (dl.length - 1)*ds*0.9;
+    // names
+    const entries = d.lineup.length ? d.lineup : (d.title ? [{name:d.title, detail:''}] : []);
+    if (d.lineup.length && d.title){ setF(ctx, TEXT, 600, 44); y += 120; dt(ctx, d.title, M, y); }
+    const ns0 = Math.round(240*s.scale/100);
+    const xs = i => (i % 2 === 0 ? ph.x : M);
+    const all = entries.flatMap((e, i) => e.name.split(/\s+/).map(w => ({w, i})));
+    const ns = fitSize(ctx, DISP, wt, all.map(a => a.w), k => W - M - xs(all[k].i), ns0);
+    y += ns*0.55 + s.offset;
+    // lay the names out first, so we know whether they cross the photo
+    const ops = [];
+    // each line is placed from the real ink of the line above, so descenders (g, p, y) never touch what follows
+    const gap = ns*0.06;
+    let base = null, bottom = null;
+    const ink = t => { const k = ctx.measureText(t), trk = ctx._ls*Math.max(0, [...t].length - 1); return {asc:k.actualBoundingBoxAscent, desc:k.actualBoundingBoxDescent, w:k.actualBoundingBoxLeft + k.actualBoundingBoxRight + trk}; };
+    entries.forEach((e, i) => {
+      const ws = e.name.split(/\s+/);
+      let lastInk = 0;
+      ws.forEach((w, wi) => {
+        setF(ctx, DISP, wt, ns); const k = ink(w);
+        const lead = base === null ? y + ns*0.86 : base + ns*0.86 + (wi === 0 ? ns*0.12 : 0);
+        base = Math.max(lead, bottom === null ? lead : bottom + (wi === 0 ? ns*0.28 : gap) + k.asc);   // more air between people than within a name
+        bottom = base + k.desc; lastInk = k.w;
+        ops.push({t:w, x:xs(i), y:base, f:[DISP, wt, ns], box:[xs(i), base - ns*CAP, xs(i) + k.w, base + k.desc]});
+      });
+      if (e.detail){
+        setF(ctx, DISP, 500, 56); const t = '(' + e.detail + ')', k = ink(t);
+        const dy = bottom + 18 + k.asc;                 // just below the lowest letter of the name
+        ops.push({t, x:xs(i) + lastInk, y:dy, f:[DISP, 500, 56], align:'right', box:[xs(i) + lastInk - k.w, dy - k.asc, xs(i) + lastInk, dy + k.desc]});
+        bottom = dy + k.desc;
+      }
+    });
+    y = bottom ?? y;
+    // names may overlap the outer 10% of the photo frame; any further in and the photo is taken out
+    const inner = {x:ph.x + ph.w*0.1, y:ph.y + ph.h*0.1, w:ph.w*0.8, h:ph.h*0.8};
+    const intrudes = ops.some(o => o.box[0] < inner.x + inner.w && o.box[2] > inner.x && o.box[1] < inner.y + inner.h && o.box[3] > inner.y);
+    if (!intrudes) drawPhoto(ctx, s, c, ph.x, ph.y, ph.w, ph.h, ph.x + ph.w/3);
+    else if (REC_ID) FRAMES[REC_ID] = {...ph, split:ph.x + ph.w/3};
+    if (ctx.canvas === stage) PHOTO_HIDDEN = intrudes && !!photo;
+    ctx.fillStyle = c.fg;
+    ops.forEach(o => { setF(ctx, ...o.f); dt(ctx, o.t, o.x, o.y, o.align || 'left'); });
+    // address block
+    setF(ctx, DISP, 500, 62);
+    let ay = ph.y + ph.h + 110;
+    [...lines(d.address).slice(0,2), d.time].filter(Boolean).forEach(l => { dt(ctx, l, ph.x, ay); ay += 70; });
+    // footer
+    setF(ctx, TEXT, 500, 26);
+    const fy = H - M;                    // last footer baseline
+    let fx = M;
+    { const lw = drawLogo(ctx, c, M, fy - 60, 60); if (lw) fx += lw + 50; }
+    const fl = [d.venue, d.smallprint].filter(Boolean).flatMap(t => wrap(ctx, t, ph.x - fx - 50));
+    fl.forEach((l, i) => dt(ctx, l, fx, fy - (fl.length - 1 - i)*34));
+    const fy1 = fl.length > 1 ? fy - 34 : fy;
+    if (d.contact) dt(ctx, d.contact, ph.x, fy1);
+    if (d.url) dt(ctx, d.url, W - M, fy1, 'right');
+  }
+});
+
+/* 9 — Modular grid */
+T.push({
+  id:'modular', bgPhoto:true, min:['title','date'], name:'Modular grid', tags:'type only · cells',
+  fields:['title','subtitle','date','time','body','venue','address','lineup','smallprint'],
+  limits:{title:40, subtitle:40, body:220, lineup:3, smallprint:50}, photo:false,
+  defaults:{scale:100, weight:6, margin:40, offset:0, grid:true, scheme:'light'},
+  draw(ctx, d, s, c){
+    const M = s.margin, wt = WEIGHTS[s.weight];
+    const X = [M, W/2, W - M], Y = [1,2,3,4,5].map(k => H*k/6);
+    const gut = 40, colW = W/2 - M - gut/2, RX = W/2 + gut/2;
+    // name, then its detail after a slash, as typed: MECHA ROMAN / Chef
+    const modLine = r => [up(r.name), r.detail].filter(Boolean).join(' / ');
+    const blocks = [up(d.title), up(d.subtitle), ...d.lineup.map(modLine)].filter(Boolean);
+    // one size for all headline blocks
+    let size = Math.round(170*s.scale/100);
+    for (let k = 0; k < 30; k++){
+      setF(ctx, DISP, wt, size);
+      const ok = blocks.every((b, i) => { const ls = wrap(ctx, b, i > 1 ? W - 2*M : colW); return ls.length <= 3 && ls.every(l => mw(ctx, l) <= (i > 1 ? W - 2*M : colW)); });
+      if (ok) break; size = Math.floor(size*0.94);
+    }
+    const lead = size*0.9;
+    ctx.fillStyle = c.fg;
+    setF(ctx, DISP, wt, size);
+    const mt = d.title ? wrap(ctx, up(d.title), colW) : [], mts = lineSteps(ctx, mt.map(l => [l]), lead);
+    mt.forEach((l, i) => dt(ctx, l, M, M + size*CAP + mts[i] + s.offset));
+    if (d.subtitle){ const ms = wrap(ctx, up(d.subtitle), colW), mss = lineSteps(ctx, ms.map(l => [l]), lead); ms.forEach((l, i) => dt(ctx, l, RX, Y[0] + size*CAP + mss[i] + s.offset)); }
+    if (d.lineup.length){
+      const ll = d.lineup.flatMap(r => wrap(ctx, modLine(r), W - 2*M));
+      const lls = lineSteps(ctx, ll.map(l => [l]), lead);
+      ll.forEach((l, i) => dt(ctx, l, M, H - M - lls[ll.length - 1] + lls[i]));
+    }
+    setF(ctx, DISP, 500, 80);
+    [up(d.date), up(d.time)].filter(Boolean).flatMap(x => wrap(ctx, x, colW)).forEach((l, i) => dt(ctx, l, W - M, M + 80*CAP + i*80*0.95, 'right'));
+    if (d.body){ setF(ctx, TEXT, 500, 52); wrap(ctx, d.body, colW).forEach((l, i) => dt(ctx, l, M, Y[1] + 52*CAP + i*62)); }
+    setF(ctx, DISP, 500, 80);
+    const vr = [up(d.venue), ...lines(up(d.address)), up(d.smallprint)].filter(Boolean).flatMap(x => wrap(ctx, x, colW));
+    vr.forEach((l, i) => dt(ctx, l, W - M, Y[3] + 80*CAP + i*76, 'right'));
+    if (s.logo) drawLogo(ctx, c, W - M, Y[2], 80, 'right');
+  }
+});
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const KEY = 'minimalist:v1';
+const SAMPLE = {
+  title:'Brunch en Cora', subtitle:'x Martín Boffa & Josefina Wenner',
+  venue:'Cora Café', address:'Edificio Kavanagh, Florida 1045', lineup:'',
+  body:'Langostinos con palmitos y salsa golf / Gilda de calamar con alcaparras y tartara / Tartar de lomo con papas acanaladas / Empanadas de jamón, cuartirolo y ananá / Quesos y dulces.',
+  contact:'', url:'', smallprint:'Vino y champagne por copa'
+};
+const SAMPLE_DH = {from:'2026-11-23', to:'', fmt:'weekday', year:false, h1:'12', m1:'00', h2:'', m2:'00', tfmt:'hs'};
+const DEFAULTS_VERSION = 3;
+let state = { data:{...SAMPLE}, dh:{...SAMPLE_DH}, tpl:'workshop', settings:{}, scheme:{}, logo:'text', dv:DEFAULTS_VERSION };
+let savedDv = DEFAULTS_VERSION;
+try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved && saved.data){ savedDv = saved.dv; state = {...state, ...saved}; } } catch(e){}
+// new default text replaces older saved sample text once; layout settings are kept
+if (savedDv !== DEFAULTS_VERSION){ state.data = {...SAMPLE}; state.dh = {...SAMPLE_DH}; state.dv = DEFAULTS_VERSION; }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+function tplById(id){ return T.find(t => t.id === id) || T[0]; }
+function settingsFor(t){
+  const base = {zoom:100, px:50, py:50, bw:false, magic:false, ...t.defaults};
+  return {...base, ...(state.settings[t.id] || {}), margin:MARGIN, grid:false};
+}
+function parsed(){
+  const d = {...state.data};
+  d.date = dateText(); d.time = timeText();
+  d.url = wwwURL(d.url);
+  { const p0 = pd(state.dh.from); d.month = p0 ? MES[p0.m] : ''; }
+  for (const k of FIELDS) d[k] = (d[k] || '').trim();
+  d.bodyRich = d.body; d.body = d.body.replace(/\*/g, '');
+  d.lineup = d.lineup.split('\n').map(l => { const [n, ...rest] = l.split('|'); return {name:(n || '').trim(), detail:rest.join('|').trim()}; }).filter(r => r.name || r.detail);
+  return d;
+}
+function colours(scheme){
+  const sc = SCHEMES[scheme] || SCHEMES.light;
+  return {...sc, mute: mix(sc.fg, sc.bg, 0.48), line: mix(sc.fg, sc.bg, 0.16)};
+}
+function mix(a, b, t){
+  const p = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+  const A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(B[i] + (v - B[i])*t).toString(16).padStart(2,'0')).join('');
+}
+
+/* compatibility: which layouts can carry the info entered */
+function check(t, d){
+  const drops = [], over = [], notes = [];
+  for (const f of FIELDS){
+    const filled = f === 'lineup' ? d.lineup.length > 0 : !!d[f];
+    if (filled && !t.fields.includes(f)) drops.push(LABELS[f]);
+  }
+  const LIM = t.limits || {};
+  if (LIM.title && d.title.length > LIM.title) over.push(L('title too long', 'título muy largo'));
+  if (LIM.subtitle && d.subtitle.length > LIM.subtitle) over.push(L('subtitle too long', 'subtítulo muy largo'));
+  if (LIM.body && d.body.length > LIM.body) over.push(L('body too long', 'texto muy largo'));
+  if (LIM.lineup && d.lineup.length > LIM.lineup) over.push(L(`max ${LIM.lineup} names`, `máx. ${LIM.lineup} nombres`));
+  if (LIM.smallprint && d.smallprint.length > LIM.smallprint) over.push(L('small print too long', 'letra chica muy larga'));
+  if (t.photo && !photo) notes.push(L('needs a photo', 'necesita una foto'));
+  const fr = FRAMES[t.id];
+  if (t.photo && photo && !isPlaceholder && fr){
+    const need = settingsFor(t).magic ? magicParts(fr.x, fr.y, fr.w, fr.h, fr.split).main : fr;
+    if (photo.naturalWidth < need.w - 1 || photo.naturalHeight < need.h - 1)
+      over.push(L(`photo too small, needs ${Math.ceil(need.w)}×${Math.ceil(need.h)} px`, `foto muy chica, necesita ${Math.ceil(need.w)}×${Math.ceil(need.h)} px`) + (settingsFor(t).magic ? L(' for Magic fit', ' para el ajuste mágico') : L(' or Magic fit', ' o ajuste mágico')));
+  }
+  if (BROKEN[t.id] && BROKEN[t.id].length) over.push(L('text collides', 'el texto choca'));
+  return {ok: !drops.length && !over.length, drops, over, notes};
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const stage = document.getElementById('stage');
+function paint(ctx, t, d, s, scheme, logo){
+  const c = colours(scheme);
+  ctx.save();
+  ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+  ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  const lm = logoMode(logo); USE_SVG = lm === 'svg' || lm === 'mark'; LOGO_KIND = lm === 'mark' ? 'mark' : 'svg'; NO_LOGO = lm === 'none';
+  if (t.bgPhoto && s.bg && photo) drawBackground(ctx, t, d, s, c);
+  BASE_INV = ctx.getTransform().inverse(); REC = [];
+  try { t.draw(ctx, d, {...s, logo:true}, c); } finally { NOCHECK = false; }
+  const issues = findBreaks(REC, s.margin);
+  REC = null;
+  ctx.restore();
+  return issues;
+}
+// Background photo: cover the whole poster, then lay just enough background colour over it
+// that the worst spot under any line of text still reads at 7:1 contrast (WCAG AAA).
+const SCRATCH = document.createElement('canvas').getContext('2d');
+const lin = v => { v /= 255; return v <= 0.03928 ? v/12.92 : Math.pow((v + 0.055)/1.055, 2.4); };
+const lum = (r, g, b) => 0.2126*lin(r) + 0.7152*lin(g) + 0.0722*lin(b);
+const hexRGB = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+const ratio = (a, b) => (Math.max(a, b) + 0.05)/(Math.min(a, b) + 0.05);
+function drawBackground(ctx, t, d, s, c){
+  // 1. where will the text go? draw the layout once off-screen and keep its text boxes
+  const saveRec = REC, saveInv = BASE_INV, saveSvg = USE_SVG;
+  SCRATCH.setTransform(1, 0, 0, 1, 0, 0); BASE_INV = new DOMMatrix(); REC = [];
+  try { t.draw(SCRATCH, d, {...s, logo:true}, c); } catch(e){} finally { NOCHECK = false; }
+  const boxes = REC; REC = saveRec; BASE_INV = saveInv; USE_SVG = saveSvg;
+  // 2. the photo, full bleed, with drag and zoom
+  const iw = photo.naturalWidth, ih = photo.naturalHeight, b0 = Math.max(W/iw, H/ih);
+  const k = b0*(s.zoom/100), dw = iw*k, dh = ih*k, dx = (W - dw)*(s.px/100), dy = (H - dh)*(s.py/100);
+  ctx.save(); photoFilter(ctx, s); ctx.drawImage(photoSrc(s), dx, dy, dw, dh); ctx.restore();
+  if (ctx.canvas === stage) STAGE_PHOTO = {x:0, y:0, w:W, h:H, dw, dh};
+  // 3. sample the photo under the text at low resolution
+  let a = 0.55;
+  try {
+    const A = document.createElement('canvas'); A.width = 216; A.height = 270;
+    const ax = A.getContext('2d'); ax.scale(0.1, 0.1); photoFilter(ax, s); ax.drawImage(photoSrc(s), dx, dy, dw, dh);
+    const px = ax.getImageData(0, 0, 216, 270).data;
+    const fg = hexRGB(c.fg), bg = hexRGB(c.bg), Lf = lum(...fg), light = Lf > lum(...bg);
+    const samples = [];
+    boxes.forEach(b => {
+      for (let yy = Math.max(0, Math.floor(b.y0/10)); yy < Math.min(270, Math.ceil(b.y1/10)); yy++)
+        for (let xx = Math.max(0, Math.floor(b.x0/10)); xx < Math.min(216, Math.ceil(b.x1/10)); xx++){ const i = (yy*216 + xx)*4; samples.push([px[i], px[i+1], px[i+2]]); }
+    });
+    if (samples.length){
+      // the hardest pixels: brightest under light text, darkest under dark text (ignore the top 1% as noise)
+      samples.sort((p, q) => lum(...p) - lum(...q));
+      const worst = samples[light ? Math.min(samples.length - 1, Math.floor(samples.length*0.99)) : Math.floor(samples.length*0.01)];
+      const ok = al => ratio(Lf, lum(...worst.map((v, j) => v*(1 - al) + bg[j]*al))) >= 7;
+      let lo = 0, hi = 0.95;
+      if (ok(0)) hi = 0; else for (let it = 0; it < 14; it++){ const mid = (lo + hi)/2; if (ok(mid)) hi = mid; else lo = mid; }
+      a = hi;
+    } else a = 0;
+  } catch(e){ /* the photo can't be read (another site): fall back to a fixed dim */ }
+  if (a > 0){ ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H); ctx.restore(); }
+}
+// a layout "breaks" when text runs past the margins or two pieces of text touch
+const short = t => (t.length > 34 ? t.slice(0, 32).trim() + '…' : t);
+function findBreaks(boxes, M){
+  const out = [], tol = 6, seen = new Set();
+  for (const b of boxes){
+    if (b.x0 < M - tol || b.x1 > W - M + tol || b.y0 < M - tol || b.y1 > H - M + tol){
+      const k = 'm' + b.t; if (!seen.has(k)){ seen.add(k); out.push({msg:L(`“${short(b.t)}” runs past the margin.`, `“${short(b.t)}” se sale del margen.`), texts:[b.t]}); }
+    }
+  }
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++){
+    const a = boxes[i], b = boxes[j];
+    if (a.x0 < b.x1 - tol && b.x0 < a.x1 - tol && a.y0 < b.y1 - tol && b.y0 < a.y1 - tol){
+      const k = a.t + '|' + b.t; if (!seen.has(k)){ seen.add(k); out.push({msg:L(`“${short(a.t)}” runs into “${short(b.t)}”.`, `“${short(a.t)}” choca con “${short(b.t)}”.`), texts:[a.t, b.t]}); }
+    }
+  }
+  return out;
+}
+const BROKEN = {};
+let raf = 0;
+function render(){ cancelAnimationFrame(raf); raf = requestAnimationFrame(doRender); }
+function doRender(){
+  STAGE_PHOTO = null; STAGE_SIDE = null; PHOTO_HIDDEN = false;
+  const d = parsed(), t = tplById(state.tpl), s = settingsFor(t);
+  const scheme = state.scheme[t.id] || t.defaults.scheme;
+  const issues = paint(stage.getContext('2d'), t, d, s, scheme, state.logo);
+  BROKEN[t.id] = issues;
+  if (!issues.length || state.tpl !== SHOW_FOR) SHOW_FOR = null;
+  if (issues.length && !SHOW_FOR) drawBroken(stage.getContext('2d'), t, issues);
+  const fit = check(t, d), blocked = issues.length > 0 || !fit.ok;
+  const ex = document.getElementById('export'); ex.classList.toggle('locked', blocked);
+  ex.dataset.why = !issues.length && !fit.ok ? L(`Export is off: ${t.name} isn't a fit for your text (${[fit.drops.length ? 'no ' + fit.drops.join(', ') : '', ...fit.over].filter(Boolean).join(', ')}). Pick a layout marked as a fit, or change the text.`, `No se puede exportar: tu texto no entra en ${t.name} (${[fit.drops.length ? 'sin ' + fit.drops.join(', ') : '', ...fit.over].filter(Boolean).join(', ')}). Elegí un diseño donde entre, o cambiá el texto.`)
+    : issues.length ? L(`Export is off: ${issues[0].msg} Fix it, or press Delete problems.`, `No se puede exportar: ${issues[0].msg} Corregilo o tocá Borrar problemas.`) : '';
+  document.getElementById('fixBar').style.display = issues.length && !SHOW_FOR ? '' : 'none';
+  document.getElementById('needFix').style.display = issues.length && SHOW_FOR ? '' : 'none';
+  if (PHOTO_HIDDEN && !WAS_HIDDEN) toast(L('The photo is hidden: the names run more than 10% into the photo frame. Shorten or remove a name, or lower the headline size, and it comes back.', 'La foto está oculta: los nombres entran más de un 10% en el marco de la foto. Acortá o quitá un nombre, o bajá el tamaño del titular, y vuelve.'));
+  WAS_HIDDEN = PHOTO_HIDDEN;
+  renderThumbs(d);
+  renderUI(t, s, scheme, d);
+  document.getElementById('dtPreview').textContent = [d.date, d.time].filter(Boolean).join(' · ');
+}
+function drawBroken(ctx, t, issues){
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#f2f1ee';
+  const M = 160, w = W - 2*M;
+  let y = M + 120;
+  setF(ctx, DISP, 600, 120);
+  wrap(ctx, L(`${t.name} breaks with this text`, `${t.name} se rompe con este texto`), w).forEach(l => { dt(ctx, l, M, y); y += 120; });
+  y += 60;
+  setF(ctx, TEXT, 500, 54);
+  issues.slice(0, 6).forEach(({msg}) => { wrap(ctx, msg, w).forEach(l => { dt(ctx, l, M, y); y += 72; }); y += 24; });
+  if (issues.length > 6){ dt(ctx, L(`and ${issues.length - 6} more.`, `y ${issues.length - 6} más.`), M, y); y += 96; }
+  y += 60;
+  ctx.fillStyle = '#9a9a96';
+  wrap(ctx, L('Shorten that text, lower the headline size, or pick another layout. Layouts that fit your text are shown in full on the right. Export is off until this is fixed. Delete problems clears the text causing it; Restore my text brings it back.', 'Acortá ese texto, bajá el tamaño del titular o elegí otro diseño. Los diseños donde entra tu texto se ven completos a la derecha. No se puede exportar hasta corregirlo. Borrar problemas elimina el texto que lo causa; Recuperar mi texto lo trae de vuelta.'), w).forEach(l => { dt(ctx, l, M, y); y += 72; });
+  ctx.restore();
+}
+// clicks on locked or disabled controls explain why; typing past a limit explains too
+document.addEventListener('click', e => {
+  const el = e.target.closest('.locked, [readonly]');
+  if (el && el.dataset.why){ e.preventDefault(); e.stopPropagation(); deny(el.dataset.why); return; }
+  const lab = e.target.closest('label');
+  if (lab && lab.querySelector(':disabled') && lab.dataset.why) deny(lab.dataset.why);
+}, true);
+document.addEventListener('focusin', e => { const el = e.target; if (el.readOnly && el.dataset.why) deny(el.dataset.why); });
+document.addEventListener('beforeinput', e => {
+  const el = e.target;
+  if (!el.dataset || !el.dataset.limit || !(el.maxLength > 0) || !String(e.inputType).startsWith('insert')) return;
+  const sel = (el.selectionEnd ?? 0) - (el.selectionStart ?? 0), add = (e.data || (e.dataTransfer && e.dataTransfer.getData('text')) || '\n').length;
+  if (el.value.length - sel + add > el.maxLength) deny(el.dataset.limit);
+});
+document.addEventListener('paste', e => {
+  const el = e.target; if (!el.dataset || !el.dataset.limit || !(el.maxLength > 0)) return;
+  const add = (e.clipboardData.getData('text') || '').length, sel = (el.selectionEnd ?? 0) - (el.selectionStart ?? 0);
+  if (el.value.length - sel + add > el.maxLength) deny(el.dataset.limit + L(' The rest of what you pasted was cut.', ' Lo que sobraba de lo pegado se cortó.'));
+});
+let SHOW_FOR = null;   // layout the user chose to see despite problems (export stays off)
+let toastT = 0;
+function toast(msg){ const el = document.getElementById('toast'); el.textContent = msg; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 6000); }
+// which field a piece of drawn text came from
+const PRIORITY = ['title','date','subtitle','venue','lineup','address','time','body','smallprint','contact','url'];
+function fieldOfText(txt, d){
+  const n = x => (x || '').toLowerCase().replace(/[()\s]+/g, ' ').trim();
+  const q = n(txt); if (!q || q === 'cora') return null;
+  for (const f of PRIORITY){
+    if (f === 'lineup'){ if (d.lineup.some(r => n(r.name + ' ' + r.detail + ' por').includes(q) || n(r.detail + ' por ' + r.name).includes(q) || q.includes(n(r.name)) && r.name)) return f; continue; }
+    const v = n(d[f]); if (v && (v.includes(q) || q.includes(v))) return f;
+  }
+  return null;
+}
+function clearField(f, txt){
+  if (f === 'date'){ state.dh.from = ''; state.dh.to = ''; return; }
+  if (f === 'time'){ state.dh.h1 = ''; state.dh.h2 = ''; return; }
+  if (f === 'lineup'){
+    const n = x => (x || '').toLowerCase();
+    const rows = getRows(); const i = rows.findIndex(r => r.name && (n(txt).includes(n(r.name)) || n(r.name).includes(n(txt)) || n(txt).includes(n(r.detail))));
+    if (i >= 0) rows.splice(i, 1); else rows.length = 0;
+    state.data.lineup = rows.map(r => r.name + ' | ' + r.detail).join('\n'); return;
+  }
+  state.data[f] = '';
+}
+function deleteProblems(){
+  if (!backup) backup = {data:{...state.data}, dh:{...state.dh}};
+  const gone = [];
+  for (let k = 0; k < 15; k++){
+    doRender();
+    const iss = BROKEN[state.tpl] || []; if (!iss.length) break;
+    const d = parsed();
+    const cands = iss.flatMap(i => i.texts.map(tx => ({tx, f:fieldOfText(tx, d)}))).filter(x => x.f);
+    if (!cands.length) break;
+    cands.sort((a, b) => PRIORITY.indexOf(b.f) - PRIORITY.indexOf(a.f));   // drop the least important first
+    clearField(cands[0].f, cands[0].tx); gone.push(LABELS[cands[0].f]);
+  }
+  syncForm(); save(); render();
+  document.getElementById('exRestore').style.display = '';
+  document.getElementById('exNote').textContent = gone.length ? L(`Deleted to fix the layout: ${[...new Set(gone)].join(', ')}.`, `Borrado para que entre: ${[...new Set(gone)].join(', ')}.`) : L('Nothing could be deleted automatically. Shorten the text named on the poster.', 'No se pudo borrar nada automáticamente. Acortá el texto que aparece en el póster.');
+  toast(gone.length ? L(`Deleted: ${[...new Set(gone)].join(', ')}. Restore my text brings it back.`, `Borrado: ${[...new Set(gone)].join(', ')}. Recuperar mi texto lo trae de vuelta.`) : L('Nothing could be deleted automatically.', 'No se pudo borrar nada automáticamente.'));
+}
+function renderThumbs(d){
+  const box = document.getElementById('thumbs');
+  if (!box.children.length){
+    T.forEach(t => {
+      const el = document.createElement('div'); el.className = 'thumb'; el.dataset.id = t.id;
+      const cv = document.createElement('canvas'); cv.width = 216; cv.height = 270;
+      const cap = document.createElement('small');
+      el.append(cv, cap); el.onclick = () => { state.tpl = t.id; save(); render(); };
+      box.append(el);
+    });
+  }
+  [...box.children].forEach(el => {
+    const t = tplById(el.dataset.id);
+    const cv = el.querySelector('canvas'), x = cv.getContext('2d');
+    x.setTransform(216/W, 0, 0, 216/W, 0, 0);
+    REC_ID = t.id;
+    BROKEN[t.id] = paint(x, t, d, settingsFor(t), state.scheme[t.id] || t.defaults.scheme, state.logo);
+    REC_ID = null;
+    const r = check(t, d);
+    el.classList.toggle('on', t.id === state.tpl);
+    el.classList.toggle('off', !r.ok);
+    const why = r.ok ? (r.notes.join(', ') || L(t.tags, TAGS_ES[t.id])) : [r.drops.length ? L('no ', 'sin ') + r.drops.join(', ') : '', ...r.over].filter(Boolean).join(' · ');
+    el.querySelector('small').innerHTML = `<b>${t.name}</b>${why}`;
+  });
+}
+// show, for the chosen layout, which fields it uses, which it ignores, and how much room is left
+let FIELD_BOXES = null;
+function fieldBoxes(){
+  if (FIELD_BOXES) return FIELD_BOXES;
+  const box = (el) => el.closest('label');
+  const dtOf = id => document.getElementById(id).closest('.dt');
+  FIELD_BOXES = {};
+  ['title','subtitle','venue','address','body','contact','url','smallprint'].forEach(f => FIELD_BOXES[f] = [box(document.getElementById('f_' + f))]);
+  FIELD_BOXES.lineup = [document.querySelector('.lineup')];
+  FIELD_BOXES.date = [dtOf('dh_from'), dtOf('dh_fmt')];
+  FIELD_BOXES.time = [dtOf('dh_h1'), box(document.getElementById('dh_tfmt'))];
+  // one status tag per field, in its first label
+  for (const f in FIELD_BOXES){
+    const head = FIELD_BOXES[f][0].querySelector('span, .lbl');
+    const tag = document.createElement('b'); tag.className = 'natag'; tag.dataset.f = f;
+    head.style.display = 'flex'; head.style.gap = '8px'; head.append(tag);
+  }
+  return FIELD_BOXES;
+}
+// tell the user why something can't be done, instead of letting it happen
+function deny(msg){ toast(msg); }
+function markFields(t, d){
+  const boxes = fieldBoxes(), LIM = t.limits || {};
+  for (const f in boxes){
+    const used = t.fields.includes(f);
+    boxes[f].forEach(b => { b.classList.toggle('na', !used); b.title = used ? '' : L(`${t.name} doesn't show this`, `${t.name} no muestra esto`); });
+    const tag = document.querySelector(`.natag[data-f="${f}"]`);
+    let txt = '', over = false;
+    if (!used) txt = L(`not in ${t.name}`, `no va en ${t.name}`);
+    else if (f === 'lineup' && LIM.lineup){ txt = L(`${d.lineup.length} / ${LIM.lineup} rows`, `${d.lineup.length} / ${LIM.lineup} filas`); over = d.lineup.length > LIM.lineup; }
+    else if (LIM[f]){ const n = (d[f] || '').length; txt = `${n} / ${LIM[f]}`; over = n > LIM[f]; }
+    tag.textContent = txt; tag.classList.toggle('over', over);
+    // lock the controls of fields this layout ignores; cap text at the layout's limit
+    const why = L(`${t.name} doesn't show ${LABELS[f]}. Pick a layout that does to use it.`, `${t.name} no muestra ${LABELS[f]}. Elegí un diseño que lo muestre para usarlo.`);
+    boxes[f].forEach(b => b.querySelectorAll('input, textarea, select, button').forEach(el => {
+      if (el.tagName === 'SELECT' || el.type === 'checkbox' || el.tagName === 'BUTTON') el.classList.toggle('locked', !used);
+      else el.readOnly = !used;
+      el.dataset.why = used ? '' : why;
+    }));
+    if (['title','subtitle','body','smallprint'].includes(f)){
+      const el = document.getElementById('f_' + f);
+      if (used && LIM[f]){ el.maxLength = LIM[f]; el.dataset.limit = L(`${t.name} takes up to ${LIM[f]} characters for the ${LABELS[f]}.`, `${t.name} acepta hasta ${LIM[f]} caracteres en ${LABELS[f]}.`); }
+      else { el.removeAttribute('maxlength'); el.dataset.limit = ''; }
+      if (el.dataset.sized !== String(used && LIM[f] ? LIM[f] : 0)){ el.dataset.sized = String(used && LIM[f] ? LIM[f] : 0); sizeToLimit(el, used && LIM[f]); }
+    }
+  }
+  const pt = document.getElementById('photoTag');
+  pt.textContent = t.photo ? '' : t.photoOptional ? L(`optional in ${t.name}`, `opcional en ${t.name}`) : t.bgPhoto ? L(`optional background in ${t.name}`, `fondo opcional en ${t.name}`) : L(`not in ${t.name}`, `no va en ${t.name}`);
+  document.getElementById('photoHead').nextElementSibling && ['photo','magic','clearPhoto','nextPh'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.closest('.row, input') && el.classList.toggle('na', !t.photo && !t.photoOptional && !t.bgPhoto);
+  });
+}
+function renderUI(t, s, scheme, d){
+  markFields(t, d);
+  const avail = T.filter(x => check(x, d).ok);
+  const i = avail.indexOf(t);
+  document.getElementById('tname').textContent = `${t.name}  ${i >= 0 ? (i+1) + ' / ' + avail.length : L('(not a fit)', '(no entra)')}`;
+  const r = check(t, d);
+  const msgs = [];
+  if (r.drops.length) msgs.push(L(`This layout doesn't show: ${r.drops.join(', ')}.`, `Este diseño no muestra: ${r.drops.join(', ')}.`));
+  if (r.over.length) msgs.push(L(`This layout can't fit: ${r.over.join(', ')}.`, `En este diseño no entra: ${r.over.join(', ')}.`));
+  (BROKEN[t.id] || []).slice(0, 3).forEach(m => msgs.push(m.msg));
+  if (r.notes.length) msgs.push(r.notes.join(', ') + '.');
+  document.getElementById('warn').textContent = msgs.join(' ');
+  document.querySelectorAll('#schemes button').forEach(b => b.classList.toggle('on', b.dataset.s === scheme));
+  const set = (id, v, label) => { const el = document.getElementById('s_' + id); if (el.type === 'checkbox') el.checked = !!v; else el.value = v; const o = document.getElementById('v_' + id); if (o) o.textContent = label ?? v; };
+  set('scale', s.scale, s.scale + '%');
+  set('weight', s.weight, WEIGHT_NAMES[WEIGHTS[s.weight]]);
+  set('offset', s.offset, s.offset + 'px');
+  document.getElementById('s_film').value = filmOf(s);
+  document.getElementById('bgBox').style.display = t.bgPhoto ? '' : 'none';
+  document.getElementById('s_bg').checked = !!s.bg;
+  // Magic fit: one set of controls per section
+  const mg = !!(s.magic && t.photo);
+  document.getElementById('magicBox').style.display = mg ? '' : 'none';
+  document.getElementById('sharpLbl').style.display = mg ? '' : 'none';
+  if (mg){
+    document.getElementById('d_film').value = s.dfilm || filmOf(s);
+    const dc = Math.max(-10, Math.min(10, s.dcontrast || 0)); document.getElementById('d_contrast').value = dc; document.getElementById('vd_contrast').textContent = (dc > 0 ? '+' : '') + dc;
+    const needBlur = !!(STAGE_SIDE && STAGE_SIDE.ds > 1);
+    const bl = needBlur ? Math.max(20, s.blur ?? 40) : (s.blur ?? 40);
+    const be = document.getElementById('d_blur'); be.min = needBlur ? 20 : 0; be.value = bl;
+    document.getElementById('vd_blur').textContent = bl ? bl + 'px' : L('off', 'sin');
+    document.getElementById('d_zoom').value = s.dzoom || 300; document.getElementById('vd_zoom').textContent = (s.dzoom || 300) + '%';
+    document.getElementById('blurNote').textContent = needBlur
+      ? L('At this zoom the detail is enlarged past the photo’s own pixels, so blur stays at 20px or more. Drag in the blurred section to move it, scroll to zoom.', 'Con este zoom el detalle se agranda más allá de los píxeles de la foto, así que el desenfoque queda en 20px o más. Arrastrá en la sección desenfocada para moverla; usá la rueda para el zoom.')
+      : L('Your photo is sharp enough at this zoom, so blur can go down to off. Drag in the blurred section to move it, scroll to zoom.', 'Tu foto tiene nitidez suficiente con este zoom, así que el desenfoque se puede sacar. Arrastrá en la sección desenfocada para moverla; usá la rueda para el zoom.');
+  }
+  set('contrast', conOf(s), (conOf(s) > 0 ? '+' : '') + conOf(s));
+  set('zoom', s.zoom, s.zoom + '%'); set('px', s.px); set('py', s.py);
+  const usesPhoto = t.photo || !!(t.bgPhoto && s.bg);
+  const frz = FRAMES[t.id];
+  document.getElementById('s_zoom').max = maxZoom(frz && s.magic ? magicParts(frz.x, frz.y, frz.w, frz.h, frz.split).main : frz);
+  const mb = document.getElementById('magic'); mb.classList.toggle('on', !!s.magic); mb.classList.toggle('locked', !t.photo || !photo); mb.dataset.why = !t.photo ? L(`${t.name} has no photo box, so Magic fit has nothing to fit.`, `${t.name} no tiene caja de foto, así que el ajuste mágico no tiene nada que ajustar.`) : !photo ? L('Add a photo first.', 'Primero agregá una foto.') : ''; mb.textContent = s.magic ? L('Magic fit: on', 'Ajuste mágico: activado') : L('Magic fit', 'Ajuste mágico');
+  ['s_zoom','s_px','s_py'].forEach(id => document.getElementById(id).disabled = !usesPhoto);
+  const photoWhy = t.bgPhoto && !s.bg ? L(`${t.name} has no photo unless you tick “Photo as full-bleed background”.`, `${t.name} no lleva foto salvo que marques “Foto de fondo a sangre”.`) : t.photoOptional ? L(`${t.name} shows the whole photo, uncropped, so it can't be moved or zoomed.`, `${t.name} muestra la foto entera, sin recortar, así que no se puede mover ni hacer zoom.`) : L(`${t.name} has no photo.`, `${t.name} no lleva foto.`);
+  ['s_zoom','s_px','s_py','s_film','s_contrast'].forEach(id => { const el = document.getElementById(id); el.closest('label').dataset.why = photoWhy; });
+  document.getElementById('s_film').disabled = document.getElementById('s_contrast').disabled = !usesPhoto && !t.photoOptional;
+  document.getElementById('logoMode').value = logoMode(state.logo);
+}
+
+/* ============================================================
+   EVENTS
+   ============================================================ */
+FIELDS.filter(f => !['date','time','lineup'].includes(f)).forEach(f => {
+  const el = document.getElementById('f_' + f);
+  el.value = state.data[f] || '';
+  el.addEventListener('input', () => { state.data[f] = el.value; if (el.tagName === 'TEXTAREA') grow(el); save(); render(); });
+});
+// one-line fields wrap on screen to show everything, but take no line breaks
+document.querySelectorAll('textarea.one').forEach(el => {
+  el.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+  el.addEventListener('input', () => { if (/\n/.test(el.value)){ const p = el.selectionStart; el.value = el.value.replace(/\s*\n\s*/g, ' '); el.selectionStart = el.selectionEnd = p; state.data[el.id.slice(2)] = el.value; } });
+});
+// a field with a character limit is always tall enough to show that many characters
+function sizeToLimit(el, limit){
+  if (!limit){ el.style.minHeight = ''; return; }
+  const v = el.value, sample = 'Mmmmm nnnnn ooooo '.repeat(Math.ceil(limit/18)).slice(0, limit);
+  el.style.minHeight = ''; el.style.height = 'auto'; el.value = sample;
+  const h = el.scrollHeight + 2; el.value = v; el.style.minHeight = h + 'px'; grow(el);
+}
+// textareas grow to show all their text
+function grow(el){ el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+requestAnimationFrame(() => document.querySelectorAll('aside textarea').forEach(grow));
+window.addEventListener('resize', () => { document.querySelectorAll('aside textarea').forEach(el => { el.dataset.sized = ''; grow(el); }); render(); });
+
+// names / lineup: rows of name + detail
+function getRows(){ return (state.data.lineup || '').split('\n').map(l => { const [n, ...r] = l.split('|'); return {name:(n || '').trim(), detail:r.join('|').trim()}; }); }
+function setRows(rows){ state.data.lineup = rows.map(r => r.name + ' | ' + r.detail).join('\n'); save(); render(); }
+function drawRows(){
+  const box = document.getElementById('lineupRows'); box.innerHTML = '';
+  const rows = getRows();
+  rows.forEach((r, i) => {
+    const row = document.createElement('div'); row.className = 'lrow';
+    const mk = (ph, v) => { const el = document.createElement('textarea'); el.rows = 1; el.className = 'one'; el.placeholder = ph; el.value = v;
+      el.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+      el.addEventListener('input', () => { el.value = el.value.replace(/\s*\n\s*/g, ' '); grow(el); }); return el; };
+    const n = mk(L('Name', 'Nombre'), r.name), dd = mk(L('Detail', 'Detalle'), r.detail);
+    const x = document.createElement('button'); x.textContent = '×'; x.title = L('Remove row', 'Quitar fila');
+    const upd = () => { const all = getRows(); all[i] = {name:n.value, detail:dd.value}; setRows(all); };
+    n.oninput = upd; dd.oninput = upd;
+    x.onclick = () => { const all = getRows(); all.splice(i, 1); if (!all.length) all.push({name:'', detail:''}); setRows(all); drawRows(); };
+    row.append(n, dd, x); box.append(row);
+    requestAnimationFrame(() => { grow(n); grow(dd); });
+  });
+}
+document.getElementById('addRow').onclick = () => {
+  const t = tplById(state.tpl), lim = (t.limits || {}).lineup;
+  if (!t.fields.includes('lineup')) return deny(L(`${t.name} doesn't show names. Pick a layout that does to use them.`, `${t.name} no muestra nombres. Elegí un diseño que los muestre para usarlos.`));
+  if (lim && parsed().lineup.length >= lim) return deny(L(`${t.name} takes up to ${lim} names, and you have ${lim}. Remove one, or pick a layout that takes more.`, `${t.name} acepta hasta ${lim} nombres y ya tenés ${lim}. Quitá uno o elegí un diseño que acepte más.`));
+  const all = getRows(); all.push({name:'', detail:''}); setRows(all); drawRows(); document.querySelector('#lineupRows .lrow:last-child input').focus(); };
+drawRows();
+
+/* ---------- maximum / minimum examples ---------- */
+const BANK = {
+  title:'Brunch en Cora con Martín Boffa, Josefina Wenner y amigos de la casa, edición de primavera',
+  subtitle:'x Martín Boffa & Josefina Wenner, cocina de domingo para compartir en la barra',
+  venue:'Cora Café', address:'Edificio Kavanagh, Florida 1045',
+  body:'Langostinos con palmitos y salsa golf / Gilda de calamar con alcaparras y tartara / Tartar de lomo con papas acanaladas / Empanadas de jamón, cuartirolo y ananá / Quesos y dulces. Vino y champagne por copa, café de especialidad y jugos exprimidos. Reservas por mensaje directo, mesas para grupos de hasta ocho personas.',
+  contact:'hola@cora.example', url:'www.cora.com',
+  smallprint:'Vino y champagne por copa. Reservas por mensaje directo.',
+  lineup:[['Martín Boffa','Cocina'],['Josefina Wenner','Pastelería'],['Lucía Fernández','Vinos'],['Tomás Ibarra','Música'],
+    ['Paula Giménez','Barra'],['Diego Sosa','Pan'],['Carla Méndez','Café'],['Nicolás Paz','Quesos'],['Ana Ruiz','Flores'],
+    ['Julián Torres','Fotografía'],['Sofía Blanco','Cerámica'],['Mateo Ríos','Vermut'],['Valentina Gil','Postres'],
+    ['Lucas Vera','Parrilla'],['Martina Sanz','Helados'],['Bruno Castro','Coctelería']]
+};
+// optimum text: the longest natural phrase that sits comfortably inside each layout's limit
+const OPT_TEXT = {
+  title:['Brunch en Cora'],
+  subtitle:['x Martín Boffa & Josefina Wenner', 'x Boffa & Wenner'],
+  smallprint:['Vino y champagne por copa'],
+  body:['Langostinos con palmitos y salsa golf / Gilda de calamar con alcaparras y tartara / Tartar de lomo con papas acanaladas / Empanadas de jamón, cuartirolo y ananá / Quesos y dulces.',
+        'Langostinos con palmitos y salsa golf / Gilda de calamar con alcaparras y tartara / Tartar de lomo con papas acanaladas / Quesos y dulces.',
+        'Langostinos con palmitos y salsa golf / Tartar de lomo con papas acanaladas / Quesos y dulces.',
+        'Langostinos, tartar de lomo, quesos y dulces.']
+};
+function optFor(f, limit){ const opts = OPT_TEXT[f]; if (!opts) return null; return (limit ? opts.find(o => o.length <= limit) : opts[0]) || opts[opts.length - 1]; }
+const MIN_TEXT = {title:'Brunch en Cora', lineup:[['Martín Boffa','']]};
+function cut(text, n){ if (!n || text.length <= n) return text; const t = text.slice(0, n + 1); const i = t.lastIndexOf(' '); return (i > 0 ? t.slice(0, i) : text.slice(0, n)).replace(/[\s,/.;:–-]+$/, ''); }
+let backup = null;
+
+/* ---------- brief ingestor: reads a pasted brief and fills the fields ---------- */
+const MONTHS = {ene:0,enero:0,jan:0,january:0,feb:1,febrero:1,february:1,mar:2,marzo:2,march:2,abr:3,abril:3,apr:3,april:3,may:4,mayo:4,jun:5,junio:5,june:5,
+  jul:6,julio:6,july:6,ago:7,agosto:7,aug:7,august:7,sep:8,sept:8,septiembre:8,setiembre:8,september:8,oct:9,octubre:9,october:9,nov:10,noviembre:10,november:10,dic:11,diciembre:11,dec:11,december:11};
+const MONTH_RE = Object.keys(MONTHS).sort((a, b) => b.length - a.length).join('|');
+const WD = {domingo:0,lunes:1,martes:2,'miércoles':3,miercoles:3,jueves:4,viernes:5,'sábado':6,sabado:6,sunday:0,monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6};
+// a weekday in the brief picks the year: the nearest year in which that date falls on that day
+function dateFor(d, m, y, wd){
+  if (y || wd == null) return nextDate(d, m, y);
+  const now = new Date(); now.setHours(0,0,0,0);
+  let best = null;
+  for (let yr = now.getFullYear() - 1; yr <= now.getFullYear() + 6; yr++){
+    const dt_ = new Date(yr, m, d); if (dt_.getDay() !== wd) continue;
+    if (!best || Math.abs(dt_ - now) < Math.abs(best - now)) best = dt_;
+  }
+  return best ? best.getFullYear() + '-' + pad2(m + 1) + '-' + pad2(d) : nextDate(d, m);
+}
+function nextDate(d, m, y){
+  const now = new Date(); now.setHours(0,0,0,0);
+  let yr = y || now.getFullYear();
+  if (!y && new Date(yr, m, d) < now) yr++;            // no year given: the next time that date comes round
+  return yr + '-' + pad2(m + 1) + '-' + pad2(d);
+}
+function to24(h, mi, ap){ h = +h; mi = mi ? +mi : 0; if (ap){ ap = ap.toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; } return [pad2(h), pad2(Math.round(mi/5)*5 % 60)]; }
+function parseBrief(text){
+  const out = {data:{}, dh:{}, notes:[]};
+  // markdown links and emphasis from copied posts: [@name](https://…) → @name
+  text = text.replace(/\[([^\]]+)\]\((?:[^)\s]+)\)/g, '$1').replace(/(\*\*|__)(.*?)\1/g, '$2');
+  let lines = text.replace(/\r/g, '').split('\n').map(l => l.trim());
+  const used = new Set();
+  // date: "11 Abril", "11 de abril de 2027", "18 al 24 de junio", "11/04"
+  const dRe = new RegExp(`\\b(?:(lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo|monday|tuesday|wednesday|thursday|friday|saturday|sunday),?\\s+)?(\\d{1,2})(?:\\s*(?:-|–|al|a|to)\\s*(\\d{1,2}))?\\s*(?:de\\s+)?(${MONTH_RE})\\.?(?:\\s*(?:de\\s+)?(\\d{4}))?\\b`, 'i');
+  const nRe = /\b(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?\b/;
+  // time: "11 am - 4 pm", "19 a 23 hs", "19:00", "12 hs"
+  const tRe = /\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|hs|h)?\s*(?:-|–|a|to|al)\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|hs|h)\b/i;
+  const t1Re = /\b(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|hs|h)\b|\b(\d{1,2}):(\d{2})\b/i;
+  lines.forEach((l, i) => {
+    let hit = false;
+    if (!out.dh.from){
+      const m = l.match(dRe);
+      if (m){ const mo = MONTHS[m[4].toLowerCase()], wd = m[1] ? WD[m[1].toLowerCase()] : null; out.dh.from = dateFor(+m[2], mo, m[5] && +m[5], wd); if (m[3]) out.dh.to = nextDate(+m[3], mo, m[5] && +m[5] || +out.dh.from.slice(0,4)); if (m[1]) out.dh.fmt = 'weekday'; hit = true; l = l.replace(m[0], ' '); }
+      else { const n = l.match(nRe); if (n && +n[2] <= 12 && !/\d{3,}/.test(l.replace(n[0], ''))){ out.dh.from = nextDate(+n[1], +n[2] - 1, n[3] && (n[3].length === 2 ? 2000 + +n[3] : +n[3])); hit = true; l = l.replace(n[0], ' '); } }
+    }
+    if (!out.dh.h1){
+      const c = l.match(/\b(\d{1,2})[:.](\d{2})\s*(?:-|–|a|to|al)\s*(\d{1,2})[:.](\d{2})\b/i);   // 19:00 a 23:00
+      if (c){ [out.dh.h1, out.dh.m1] = to24(c[1], c[2]); [out.dh.h2, out.dh.m2] = to24(c[3], c[4]); hit = true; l = l.replace(c[0], ' '); }
+      const m = c ? null : l.match(tRe);
+      if (m){
+        let a1 = m[3], a2 = m[6];
+        if (!a1 && /am|pm/i.test(a2 || '')){ a1 = a2; if (to24(m[1], m[2], a1)[0] > to24(m[4], m[5], a2)[0]) a1 = 'am'; }
+        [out.dh.h1, out.dh.m1] = to24(m[1], m[2], a1); [out.dh.h2, out.dh.m2] = to24(m[4], m[5], a2); hit = true; l = l.replace(m[0], ' ');
+      } else if (!c){ const m1 = l.match(t1Re); if (m1 && (m1[3] || m1[5])){ [out.dh.h1, out.dh.m1] = m1[3] ? to24(m1[1], m1[2], m1[3]) : to24(m1[4], m1[5]); out.dh.h2 = ''; hit = true; l = l.replace(m1[0], ' '); } }
+    }
+    if (hit && !l.replace(/[\s•·|,\-–—]/g, '')) used.add(i);   // the whole line was date / time
+    else if (hit) lines[i] = l.replace(/^[\s•·|,\-–—]+|[\s•·|,\-–—]+$/g, '');
+  });
+  lines.forEach((l, i) => { if (/^(?:[\w.+-]+@[\w-]+\.[\w.]+|(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+\.[a-z.]{2,}\S*|\+?[\d\s()-]{8,})$/i.test(l)) used.add(i); });
+  const free = lines.map((l, i) => ({l, i})).filter(x => x.l && !used.has(x.i));
+  // contact and URL
+  const email = text.match(/[\w.+-]+@[\w-]+\.[\w.]+/); if (email) out.data.contact = email[0];
+  const urlLine = lines.find(l => /^(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}(?:\/\S*)?$/i.test(l) && !l.includes('@'));
+  if (urlLine) out.data.url = wwwURL(urlLine);
+  const phone = text.match(/(?:^|\n)\s*(\+?\d[\d\s()-]{7,}\d)\s*(?:\n|$)/); if (phone && !email) out.data.contact = phone[1].trim();
+  const url = text.match(/\b(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+\.(?:com|ar|uk|co|org|net|io|art|cafe|bar|es|studio)(?:\.[a-z]{2})?(?:\/\S*)?/i); if (!out.data.url && url && (!email || !email[0].includes(url[0]))) out.data.url = wwwURL(url[0]);
+  // address: a postcode, or a street number, with commas
+  const ukPost = /\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b/;
+  const addr = free.find(x => ukPost.test(x.l) || (/\d/.test(x.l) && x.l.split(',').length >= 2 && x.l.length < 120) || /^(calle|av\.?|avenida|florida|edificio)\b/i.test(x.l));
+  if (addr){
+    const parts = addr.l.split(',').map(p => p.trim()).filter(Boolean);
+    if (parts.length > 1 && !/\d/.test(parts[0])){ out.data.venue = parts[0]; out.data.address = parts.slice(1).join(', '); }
+    else out.data.address = parts.join(', ');
+    used.add(addr.i);
+  }
+  const rest = free.filter(x => !used.has(x.i));
+  // credits ("Gracias a…", "Thanks to…", lines of @handles) become small print
+  const credit = rest.find(x => /^(gracias|thanks|thank you|con el apoyo|presentado por|presented by|curated by|curado por)\b/i.test(x.l) || (x.l.match(/@\w+/g) || []).length >= 2);
+  if (credit){
+    out.data.smallprint = credit.l; used.add(credit.i);
+    // the @handles named in a credit line become rows in Names / lineup
+    const handles = [...new Set(credit.l.match(/@[\w.]+/g) || [])].map(h => h.replace(/\.$/, ''));
+    if (handles.length >= 2) out.handles = handles;
+  }
+  // bullet lines become names / lineup
+  const bullets = rest.filter(x => !used.has(x.i) && /^[-–•*]\s+/.test(x.l));
+  // people named after "en diálogo con", "junto a", "con", "with"… become names, with the phrase as their detail
+  const NAME = "[A-ZÁÉÍÓÚÑ][a-záéíóúñü'’-]+(?:\\s+(?:de|del|la|las|los|van|von|da|di)?\\s*[A-ZÁÉÍÓÚÑ][a-záéíóúñü'’-]+){1,3}";
+  // trigger phrases, matching a capital first letter too ("En diálogo con", "Junto a")
+  const TRIG = ["en di[aá]logo con","en conversaci[oó]n con","conversaci[oó]n con","charla con","junto a","invitad[oa]s?:?","con la participaci[oó]n de","curad[oa] por","presentad[oa] por","in conversation with","with","feat\\.?","con","y","por"]
+    .map(t => `[${t[0]}${t[0].toUpperCase()}]${t.slice(1)}`).join('|');
+  const peopleRe = new RegExp(`(?:^|[\\s,(])(${TRIG})\\s+(${NAME}(?:\\s*(?:,|\\by\\b|&|\\band\\b)\\s*${NAME})*)`, 'g');
+  const people = [];
+  rest.filter(x => !used.has(x.i) && !/^[-–•*]\s+/.test(x.l)).forEach((x, k) => {
+    if (k === 0 && x === rest.find(y => !used.has(y.i))) return;          // the first line is the title, not a list of people
+    for (const m of x.l.matchAll(peopleRe)){
+      const trig = m[1].toLowerCase();
+      if (trig === 'y' && !people.length) continue;   // a bare 'y' only continues a list already started
+      if (/^(y|con|por|with)$/.test(trig) && !/^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+\s+[A-ZÁÉÍÓÚÑ]/.test(m[2])) continue;   // short words need a full name after them
+      const role = /di[aá]logo/.test(trig) ? 'En diálogo' : /conversaci/.test(trig) ? 'En conversación' : /curad/.test(trig) ? 'Curaduría' : /invitad/.test(trig) ? 'Invitada' : '';
+      m[2].split(/\s*(?:,|\by\b|&|\band\b)\s*/).filter(n => n.split(/\s+/).length >= 2).forEach(n => { if (!people.some(p => p.n === n)) people.push({n, role}); });
+    }
+    // a line that is only the people phrase, and doesn't run on into the next line, is used up
+    const leftover = x.l.replace(peopleRe, ' ').replace(/[\s,.;:–—-]+/g, '');
+    if (people.length && !leftover && !/,\s*$/.test(x.l)) used.add(x.i);
+  });
+  if (!bullets.length && (people.length || out.handles))
+    out.data.lineup = [...people.map(p => p.n + ' | ' + p.role), ...(out.handles || []).map(h => h + ' | ')].join('\n');
+  if (bullets.length){ out.data.lineup = bullets.map(x => { const t = x.l.replace(/^[-–•*]\s+/, ''); const [n, ...d] = t.split(/\s+[|—–-]\s+|:\s+/); return n + ' | ' + d.join(' '); }).join('\n'); bullets.forEach(x => used.add(x.i)); }
+  // title: the first remaining line; a short second line becomes the subtitle
+  const left = rest.filter(x => !used.has(x.i));
+  if (left[0]){ out.data.title = left[0].l; used.add(left[0].i); }
+  // a subtitle must stand on its own: short, not a sentence, not running on (ends in a comma) and not a list of people
+  const sub = left[1];
+  if (sub && sub.l.length <= 60 && !/[.!?,;:]$/.test(sub.l) && (/^[^a-záéíóúñ]/.test(sub.l) || /^x\s/.test(sub.l)) && !peopleRe.test(sub.l) && sub.i === (left[0] && left[0].i + 1)){ out.data.subtitle = sub.l; used.add(sub.i); }
+  peopleRe.lastIndex = 0;
+  // everything else is the body
+  const body = left.filter(x => !used.has(x.i)).map(x => x.l).join(' ');
+  if (body) out.data.body = body;
+  return out;
+}
+/* ---------- Chrome's built-in AI (Gemini Nano): used only when it is already on this device ---------- */
+const AI_OPTS = {expectedInputs:[{type:'text', languages:['es', 'en']}], expectedOutputs:[{type:'text', languages:['es']}]};
+let AI_READY = false;
+async function checkAI(){
+  const banner = document.getElementById('aiBanner'), txt = document.getElementById('aiBannerText');
+  // ask Chrome, without ever starting a download: available, downloadable, downloading or unavailable
+  let st = 'none';
+  try { if ('LanguageModel' in self) st = await LanguageModel.availability(AI_OPTS); } catch(e){ st = 'unavailable'; }
+  AI_READY = st === 'available';
+  let dismissed = false; try { dismissed = localStorage.getItem('minimalist:aiDismissed') === '1'; } catch(e){}
+  const yes = L('This tool will help organise your information here because you are running Chrome with Gemini Nano installed.', 'Esta herramienta te va a ayudar a ordenar tu información porque usás Chrome con Gemini Nano instalado.');
+  const no = L('This tool can help organise your information here, but you need to be running the latest Chrome with Gemini Nano installed: ', 'Esta herramienta puede ayudarte a ordenar tu información, pero necesitás la última versión de Chrome con Gemini Nano instalado: ');
+  txt.innerHTML = '';
+  if (AI_READY) txt.textContent = yes;
+  else {
+    txt.append(no);
+    const a = document.createElement('a'); a.textContent = L('download it here', 'descargalo acá'); a.href = '#';
+    if (st === 'downloadable' || st === 'downloading'){
+      // Gemini Nano is installed by Chrome itself, the first time a site asks for it after a click
+      a.onclick = async e => {
+        e.preventDefault(); a.replaceWith(document.createTextNode('downloading… 0%'));
+        const node = txt.lastChild;
+        try {
+          const ses = await LanguageModel.create({...AI_OPTS, monitor(m){ m.addEventListener('downloadprogress', ev => { node.textContent = L(`downloading… ${Math.round(ev.loaded*100)}%`, `descargando… ${Math.round(ev.loaded*100)}%`); }); }});
+          ses.destroy && ses.destroy(); checkAI();
+        } catch(err){ node.textContent = L('the download didn’t start. Check Chrome’s requirements for built-in AI.', 'la descarga no empezó. Revisá los requisitos de Chrome para la IA integrada.'); }
+      };
+    } else if (st === 'unavailable'){
+      a.href = 'https://developer.chrome.com/docs/ai/get-started'; a.target = '_blank'; a.rel = 'noopener';
+      a.title = 'This device doesn’t meet Chrome’s requirements for Gemini Nano';
+    } else { a.href = 'https://www.google.com/chrome/'; a.target = '_blank'; a.rel = 'noopener'; }
+    txt.append(a, '.');
+  }
+  banner.classList.toggle('ok', AI_READY);
+  banner.style.display = dismissed ? 'none' : '';
+}
+document.getElementById('aiDismiss').onclick = () => { document.getElementById('aiBanner').style.display = 'none'; try { localStorage.setItem('minimalist:aiDismissed', '1'); } catch(e){} };
+checkAI();
+async function aiParse(text){
+  const t = tplById(state.tpl), LIM = t.limits || {};
+  const schema = {type:'object', properties:{
+    title:{type:'string', maxLength:LIM.title || 40}, titleOptions:{type:'array', items:{type:'string', maxLength:40}, maxItems:4},
+    subtitle:{type:'string', maxLength:LIM.subtitle || 60}, date:{type:'string', description:'YYYY-MM-DD or empty'}, endDate:{type:'string'},
+    startTime:{type:'string', description:'HH:MM 24h or empty'}, endTime:{type:'string'},
+    venue:{type:'string'}, address:{type:'string'}, names:{type:'array', items:{type:'object', properties:{name:{type:'string'}, detail:{type:'string'}}, required:['name','detail']}, maxItems:6},
+    body:{type:'string'}, bodyShort:{type:'string', maxLength:140}, contact:{type:'string'}, url:{type:'string'}, smallprint:{type:'string'}},
+    required:['title','titleOptions','subtitle','date','endDate','startTime','endTime','venue','address','names','body','bodyShort','contact','url','smallprint']};
+  const session = await LanguageModel.create(AI_OPTS);
+  try {
+    const today = ISO(new Date());
+    const res = await session.prompt(`You sort an event brief into poster fields. Today is ${today}. Keep the brief's language and wording; do not invent facts. Leave a field empty if the brief does not say it.
+title: the event name, short and strong. titleOptions: up to 4 alternative titles, each under 40 characters, drawn from the brief.
+subtitle: a short standalone tagline only if the brief has one; never a sentence fragment, never a line ending in a comma, never a list of people (people go in names). date/endDate: YYYY-MM-DD; if no year, the next time that date comes round. startTime/endTime: 24-hour HH:MM.
+venue: the place name. address: street, area, postcode, city. names: every person, guest or partner account (e.g. @handles) named in the brief, one per entry, with their role as detail (e.g. 'En diálogo', 'Cocina').
+body: the description, as written. bodyShort: the same description cut to its key sentence, under 140 characters. contact: email or phone. url: website. smallprint: credits, thanks, entry conditions.
+
+Brief:
+${text}`, {responseConstraint:schema});
+    return JSON.parse(res);
+  } finally { session.destroy && session.destroy(); }
+}
+function showTitleIdeas(list){
+  const box = document.getElementById('titleIdeas'); box.innerHTML = '';
+  const ideas = [...new Set(list.map(x => (x || '').trim()).filter(Boolean))].slice(0, 5);
+  if (ideas.length < 2){ box.style.display = 'none'; return; }
+  const h = document.createElement('b'); h.textContent = L('Title ideas: click one to use it', 'Ideas de título: tocá una para usarla'); box.append(h);
+  ideas.forEach(tx => { const b = document.createElement('button'); b.textContent = tx; b.onclick = () => { state.data.title = tx; syncForm(); save(); render(); }; box.append(b); });
+  box.style.display = '';
+}
+// title ideas without AI: first line, capitalised names in the text, and the two together
+function ruleTitles(text, r){
+  const out = [r.data.title];
+  const clean = text.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  const re = /(?:[A-ZÁÉÍÓÚÑ][\wáéíóúñ'’]+(?:[ \t]+(?:in|en|de|del|of|the|y|and|&)[ \t]+|[ \t]+)){1,5}[A-ZÁÉÍÓÚÑ][\wáéíóúñ'’]+/g;
+  const skip = [r.data.title, r.data.venue, r.data.address, r.data.smallprint].filter(Boolean).map(x => x.toLowerCase());
+  clean.split('\n').forEach(line => (line.match(re) || []).forEach(n => {
+    const lo = n.toLowerCase();
+    if (n.split(/\s+/).length >= 2 && n.length <= 40 && !skip.some(x => x.includes(lo) || lo.includes(x)) && !/^(Gracias|Thanks|Estamos)/.test(n)) out.push(n);
+  }));
+  return out;
+}
+async function ingestBrief(text){
+  if (!text.trim()) return deny(L('Paste a brief first.', 'Primero pegá un brief.'));
+  if (!backup) backup = {data:{...state.data}, dh:{...state.dh}};
+  const r = parseBrief(text);
+  let ideas = ruleTitles(text, r), usedAI = false;
+  if (AI_READY){
+    const btn = document.getElementById('briefGo'); btn.textContent = L('Organising…', 'Ordenando…');
+    try {
+      const a = await aiParse(text); usedAI = true;
+      const keep = (v) => (v || '').trim();
+      // the pattern reader is exact on dates and times; the AI fills the rest
+      ['title','subtitle','venue','address','contact','url','smallprint'].forEach(f => { if (keep(a[f])) r.data[f] = keep(a[f]); });
+      if (keep(a.body)) r.data.body = keep(a.body);
+      const lim = (tplById(state.tpl).limits || {}).body;
+      if (keep(a.bodyShort)) r.bodyShort = keep(a.bodyShort);
+      if (lim && r.data.body && r.data.body.length > lim && keep(a.bodyShort)) r.data.body = keep(a.bodyShort);
+      if (Array.isArray(a.names) && a.names.length) r.data.lineup = a.names.filter(n => keep(n.name)).map(n => keep(n.name) + ' | ' + keep(n.detail)).join('\n');
+      if (!r.dh.from && /^\d{4}-\d{2}-\d{2}$/.test(a.date)) r.dh.from = a.date;
+      if (!r.dh.to && /^\d{4}-\d{2}-\d{2}$/.test(a.endDate)) r.dh.to = a.endDate;
+      if (!r.dh.h1 && /^\d{2}:\d{2}$/.test(a.startTime)) [r.dh.h1, r.dh.m1] = to24(...a.startTime.split(':'));
+      if (!r.dh.h2 && /^\d{2}:\d{2}$/.test(a.endTime)) [r.dh.h2, r.dh.m2] = to24(...a.endTime.split(':'));
+      ideas = [r.data.title, ...(a.titleOptions || []), ...ideas];
+    } catch(e){ toast(L('Chrome’s built-in AI couldn’t read this brief, so it was sorted by pattern instead.', 'La IA integrada de Chrome no pudo leer este brief, así que se ordenó por patrones.')); }
+    btn.textContent = L('Organise into fields', 'Ordenar en campos');
+  }
+  state.data = {title:'', subtitle:'', venue:'', address:'', lineup:'', body:'', contact:'', url:'', smallprint:'', ...r.data};
+  state.dh = {...state.dh, from:'', to:'', h1:'', h2:'', m1:'00', m2:'00', ...r.dh};
+  if (state.dh.to && state.dh.to !== state.dh.from && (state.dh.fmt === 'long' || state.dh.fmt === 'weekday')) state.dh.fmt = 'short';
+  document.getElementById('exHead').textContent = L('Your brief in this layout', 'Tu brief en este diseño');
+  BRIEF = {data:{...state.data}, dh:{...state.dh}, ideas:[...new Set([state.data.title, ...ideas].filter(Boolean))], bodyShort:r.bodyShort || ''};
+  syncForm(); save(); doRender();
+  // pick the layout that shows the most of it
+  const d = parsed(), filled = FIELDS.filter(f => f === 'lineup' ? d.lineup.length : d[f]);
+  const score = t => { const c = check(t, d); return (c.ok ? 1000 : 0) - c.drops.length*10 - c.over.length*10 + filled.filter(f => t.fields.includes(f)).length; };
+  const best = [...T].sort((a, b) => score(b) - score(a))[0];
+  state.tpl = best.id; save(); render();
+  const fits = T.filter(t => check(t, d).ok).map(t => t.name);
+  const past = state.dh.from && new Date(state.dh.from + 'T23:59') < new Date();
+  const got = filled.map(f => LABELS[f]).join(', ');
+  showTitleIdeas(ideas);
+  document.getElementById('briefNote').textContent = (usedAI ? L('Organised with Chrome’s built-in AI. ', 'Ordenado con la IA integrada de Chrome. ') : '') + L(`Filled: ${got || 'nothing recognised'}. `, `Completado: ${got || 'nada reconocido'}. `) +
+    (fits.length ? L(`Fits ${fits.join(', ')}; showing ${best.name}.`, `Entra en ${fits.join(', ')}; se muestra ${best.name}.`) : L(`No layout fits all of it; showing ${best.name}, the closest. Shorten what it flags.`, `Ningún diseño lo muestra todo; se muestra ${best.name}, el más cercano. Acortá lo que marca.`)) + (past ? L(' The date in the brief has already passed.', ' La fecha del brief ya pasó.') : '') + L(' Check the fields below.', ' Revisá los campos de abajo.');
+  document.getElementById('exRestore').style.display = '';
+}
+// Start again: empty every field, the brief and the photo; layout settings stay. Restore my text undoes it.
+document.getElementById('startAgain').onclick = () => {
+  backup = {data:{...state.data}, dh:{...state.dh}};
+  state.data = {title:'', subtitle:'', venue:'', address:'', lineup:'', body:'', contact:'', url:'', smallprint:''};
+  state.dh = {...state.dh, from:'', to:'', h1:'', m1:'00', h2:'', m2:'00'};
+  BRIEF = null; document.getElementById('exHead').textContent = L('Examples for this layout', 'Ejemplos para este diseño');
+  document.getElementById('briefText').value = ''; grow(document.getElementById('briefText'));
+  document.getElementById('briefNote').textContent = '';
+  document.getElementById('titleIdeas').style.display = 'none';
+  document.getElementById('clearPhoto').click();
+  syncForm(); save(); render();
+  document.getElementById('exRestore').style.display = '';
+  document.getElementById('exNote').textContent = L('Everything cleared. Restore my text brings your text back.', 'Todo borrado. Recuperar mi texto trae tu texto de vuelta.');
+  toast(L('Cleared. Restore my text, under the example buttons, brings your text back.', 'Borrado. Recuperar mi texto, debajo de los ejemplos, trae tu texto de vuelta.'));
+};
+// Load sample text: the Cora brunch example
+document.getElementById('loadSample').onclick = () => {
+  backup = {data:{...state.data}, dh:{...state.dh}};
+  BRIEF = null; document.getElementById('exHead').textContent = L('Examples for this layout', 'Ejemplos para este diseño');
+  state.data = {...SAMPLE}; state.dh = {...state.dh, ...SAMPLE_DH};
+  document.getElementById('briefNote').textContent = ''; document.getElementById('titleIdeas').style.display = 'none';
+  syncForm(); save(); render();
+  document.getElementById('exRestore').style.display = '';
+  document.getElementById('exNote').textContent = L('Sample text loaded. Restore my text brings yours back.', 'Texto de ejemplo cargado. Recuperar mi texto trae el tuyo de vuelta.');
+};
+document.getElementById('briefGo').onclick = () => ingestBrief(document.getElementById('briefText').value);
+document.getElementById('briefFileBtn').onclick = () => document.getElementById('briefFile').click();
+document.getElementById('briefFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const txt = await f.text(); document.getElementById('briefText').value = txt; grow(document.getElementById('briefText')); ingestBrief(txt); e.target.value = '';
+});
+// after a brief is organised, the example buttons show YOUR information at each length
+let BRIEF = null;
+function fitSentences(text, limit){
+  if (!limit || text.length <= limit) return text;
+  const parts = text.split(/(?<=[.!?])\s+|\s+\/\s+/);
+  let out = '';
+  for (const p of parts){ const next = out ? out + (/[.!?]$/.test(out) ? ' ' : ' / ') + p : p; if (next.length > limit) break; out = next; }
+  return out || cut(text, limit);
+}
+function briefExample(kind, t){
+  const LIM = t.limits || {}, want = kind === 'min' ? t.min : t.fields, src = BRIEF.data, data = {};
+  for (const f of FIELDS){
+    if (f === 'date' || f === 'time') continue;
+    if (!want.includes(f)){ data[f] = ''; continue; }
+    if (f === 'lineup'){
+      const rows = (src.lineup || '').split('\n').filter(r => r.replace('|', '').trim());
+      data.lineup = rows.slice(0, kind === 'min' ? 1 : (LIM.lineup || rows.length)).join('\n'); continue;
+    }
+    const v = (src[f] || '').trim(); if (!v){ data[f] = ''; continue; }
+    if (f === 'title' && kind !== 'max'){
+      const lim = LIM.title ? (kind === 'opt' ? Math.round(LIM.title*0.8) : LIM.title) : 0;
+      data.title = [v, ...BRIEF.ideas].find(x => !lim || x.length <= lim) || cut(v, LIM.title); continue;
+    }
+    if (f === 'smallprint'){
+      // a credit line whose @handles are already shown as names is left out of the optimum
+      const hs = v.match(/@[\w.]+/g) || [], shown = (data.lineup || '').toLowerCase();
+      if (kind === 'opt' && hs.length && hs.every(h => shown.includes(h.toLowerCase()))){ data.smallprint = ''; continue; }
+      data.smallprint = LIM.smallprint && v.length > LIM.smallprint ? cut(v, LIM.smallprint - 1) + '…' : v; continue;
+    }
+    if (f === 'body') data.body = kind === 'max' ? fitSentences(v, LIM.body) : fitSentences(BRIEF.bodyShort && kind === 'min' ? BRIEF.bodyShort : v, LIM.body ? Math.round(LIM.body*0.7) : 200);
+    else data[f] = cut(v, LIM[f]);
+  }
+  const d = BRIEF.dh, hasDate = want.includes('date'), hasTime = want.includes('time') && (kind !== 'min' || t.min.includes('time'));
+  return {data, dh:{...state.dh, from:hasDate ? d.from : '', to:hasDate && kind === 'max' ? d.to : '',
+    h1:hasTime ? d.h1 : '', m1:d.m1 || '00', h2:hasTime && kind !== 'min' ? d.h2 : '', m2:d.m2 || '00'}};
+}
+function applyExample(kind){
+  const t = tplById(state.tpl), LIM = t.limits || {};
+  if (!backup) backup = {data:{...state.data}, dh:{...state.dh}};
+  if (BRIEF){
+    const ex = briefExample(kind, t);
+    state.data = {...state.data, ...ex.data}; state.dh = ex.dh;
+    if (state.dh.to && state.dh.to !== state.dh.from && (state.dh.fmt === 'long' || state.dh.fmt === 'weekday')) state.dh.fmt = 'short';
+    syncForm(); save(); render();
+    const missing = (kind === 'min' ? t.min : t.fields).filter(f => f === 'date' ? !BRIEF.dh.from : f === 'time' ? !BRIEF.dh.h1 : !(BRIEF.data[f] || '').trim());
+    document.getElementById('exRestore').style.display = '';
+    document.getElementById('exNote').textContent = (kind === 'opt' ? L(`Your brief, at the length ${t.name} looks best.`, `Tu brief, con el largo que mejor queda en ${t.name}.`) : kind === 'max' ? L(`Your brief, as much as ${t.name} can show.`, `Tu brief, todo lo que ${t.name} puede mostrar.`) : L(`Your brief, the least ${t.name} needs.`, `Tu brief, lo mínimo que necesita ${t.name}.`))
+      + (missing.length ? L(` Your brief has no ${missing.map(f => LABELS[f]).join(', ')}.`, ` Tu brief no tiene ${missing.map(f => LABELS[f]).join(', ')}.`) : '');
+    return;
+  }
+  const want = kind === 'min' ? t.min : t.fields;
+  const data = {};
+  for (const f of FIELDS){
+    if (f === 'date' || f === 'time') continue;
+    if (!want.includes(f)){ data[f] = ''; continue; }
+    if (f === 'lineup'){
+      const rows = kind === 'max' ? BANK.lineup.slice(0, LIM.lineup || 4) : kind === 'opt' ? BANK.lineup.slice(0, Math.min(2, LIM.lineup || 2)) : MIN_TEXT.lineup;
+      data.lineup = rows.map(r => r[0] + ' | ' + r[1]).join('\n');
+    } else if (kind === 'opt') data[f] = optFor(f, LIM[f]) ?? cut(BANK[f], LIM[f] ? Math.round(LIM[f]*0.6) : 0);
+    else data[f] = kind === 'max' ? cut(BANK[f], LIM[f]) : (MIN_TEXT[f] || BANK[f]);
+  }
+  state.data = {...state.data, ...data};
+  state.dh = kind === 'opt'
+    ? {...state.dh, from:want.includes('date') ? '2026-11-23' : '', to:'', fmt:'weekday', year:false, h1:want.includes('time') ? '12' : '', m1:'00', h2:'', tfmt:'hs'}
+    : kind === 'max'
+    ? {...state.dh, from:want.includes('date') ? '2026-11-29' : '', to:'2026-12-06', fmt:'short', year:true,
+       h1:want.includes('time') ? '12' : '', m1:'30', h2:'17', m2:'30', tfmt:'hs'}
+    : {...state.dh, from:want.includes('date') ? '2026-11-23' : '', to:'', fmt:'long', year:false, h1:'', h2:''};
+  syncForm();
+  document.getElementById('exRestore').style.display = '';
+  document.getElementById('exNote').textContent = kind === 'opt'
+    ? `Every field ${t.name} can show, at the length it looks best.`
+    : kind === 'max'
+    ? `Every field ${t.name} can show, filled to its limit.`
+    : `The least ${t.name} needs to work: ${t.min.map(f => LABELS[f]).join(' and ')}.`;
+  save(); render();
+}
+function syncForm(){
+  FIELDS.filter(f => !['date','time','lineup'].includes(f)).forEach(f => { const el = document.getElementById('f_' + f); el.value = state.data[f] || ''; if (el.tagName === 'TEXTAREA') grow(el); });
+  DH.forEach(k => { const el = document.getElementById('dh_' + k); if (el.type === 'checkbox') el.checked = !!state.dh[k]; else el.value = state.dh[k] ?? ''; });
+  drawRows();
+  syncFmtOptions();
+}
+document.getElementById('fixBtn').onclick = deleteProblems;
+document.getElementById('needFix').onclick = deleteProblems;
+document.getElementById('showAnyway').onclick = () => { SHOW_FOR = state.tpl; render(); toast(L('Showing the layout with its problems. Export stays off until they are fixed.', 'Se muestra el diseño con sus problemas. No se puede exportar hasta corregirlos.')); };
+document.getElementById('exOpt').onclick = () => applyExample('opt');
+document.getElementById('exMax').onclick = () => applyExample('max');
+document.getElementById('exMin').onclick = () => applyExample('min');
+document.getElementById('exRestore').onclick = () => {
+  if (backup){ state.data = backup.data; state.dh = backup.dh; backup = null; syncForm(); save(); render(); }
+  document.getElementById('exRestore').style.display = 'none'; document.getElementById('exNote').textContent = '';
+};
+['scale','weight','offset','zoom','px','py','contrast'].forEach(k => {
+  document.getElementById('s_' + k).addEventListener('input', e => setS(k, +e.target.value));
+});
+document.getElementById('s_bg').addEventListener('change', e => setS('bg', e.target.checked));
+document.getElementById('s_film').addEventListener('change', e => { setS('film', e.target.value); });
+document.getElementById('d_film').addEventListener('change', e => setS('dfilm', e.target.value));
+document.getElementById('d_contrast').addEventListener('input', e => setS('dcontrast', +e.target.value));
+document.getElementById('d_blur').addEventListener('input', e => setS('blur', +e.target.value));
+document.getElementById('d_zoom').addEventListener('input', e => setS('dzoom', +e.target.value));
+function setS(k, v){ const id = state.tpl; state.settings[id] = {...(state.settings[id] || {}), [k]: v}; save(); render(); }
+document.getElementById('reset').onclick = () => { delete state.settings[state.tpl]; delete state.scheme[state.tpl]; save(); render(); };
+document.querySelectorAll('#schemes button').forEach(b => b.onclick = () => { state.scheme[state.tpl] = b.dataset.s; save(); render(); });
+document.getElementById('logoMode').onchange = e => { state.logo = e.target.value; save(); render(); };
+
+function step(dir){
+  const d = parsed();
+  const avail = T.filter(x => check(x, d).ok);
+  const list = avail.length ? avail : T;
+  const i = list.indexOf(tplById(state.tpl));
+  const n = list[(i + dir + list.length) % list.length] || list[0];
+  state.tpl = n.id; save(); render();
+}
+document.getElementById('prev').onclick = () => step(-1);
+document.getElementById('next').onclick = () => step(1);
+document.addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA/.test(document.activeElement.tagName) && document.activeElement.type !== 'range' && document.activeElement.type !== 'checkbox') return;
+  if (e.key === 'ArrowRight'){ e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft'){ e.preventDefault(); step(-1); }
+});
+
+/* ---------- Argentine Spanish dates ---------- */
+const MES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MES_C = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const DIA = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const pad2 = n => String(n).padStart(2,'0');
+function pd(v){ if (!v) return null; const [y,m,d] = v.split('-').map(Number); return {y, m:m-1, d, wd:new Date(y, m-1, d).getDay()}; }
+function fmtDate(a, b, f, yr){
+  if (!a) return '';
+  if (b && b.y === a.y && b.m === a.m && b.d === a.d) b = null;
+  const sameM = b && b.m === a.m && b.y === a.y, sameY = !b || b.y === a.y;
+  const Y = x => yr ? x : '';
+  if (f === 'num'){
+    const one = (x, withM = true, withY = true) => pad2(x.d) + (withM ? '.' + pad2(x.m+1) : '') + (withY && yr ? '.' + String(x.y).slice(2) : '');
+    if (!b) return one(a);
+    return sameM ? one(a, false, false) + '–' + one(b) : one(a, true, !sameY) + '–' + one(b);
+  }
+  if (f === 'short'){
+    const one = (x, withM = true, withY = true) => x.d + (withM ? ' ' + MES_C[x.m] : '') + (withY && yr ? ' ' + x.y : '');
+    if (!b) return one(a);
+    return sameM ? a.d + '–' + one(b) : one(a, true, !sameY) + '–' + one(b);
+  }
+  const wd = x => f === 'weekday' ? DIA[x.wd] + ' ' : '';
+  const one = (x, withM = true, withY = true) => wd(x) + x.d + (withM ? ' de ' + MES[x.m] : '') + (withY && yr ? ' de ' + x.y : '');
+  if (!b) return one(a);
+  return (sameM ? one(a, false, false) : one(a, true, !sameY)) + ' al ' + one(b);
+}
+function fmtTime(t1, t2, f){
+  if (!t1) return '';
+  const one = t => { const [h, m] = t.split(':').map(Number); return f === 'clock' ? pad2(h) + ':' + pad2(m) : (m ? h + ':' + pad2(m) : String(h)); };
+  const suf = f === 'h' ? ' h' : f === 'hs' ? ' hs' : '';
+  if (!t2) return one(t1) + suf;
+  return f === 'clock' ? one(t1) + '–' + one(t2) : one(t1) + ' a ' + one(t2) + suf;
+}
+const today = new Date();
+const ISO = x => x.getFullYear() + '-' + pad2(x.getMonth()+1) + '-' + pad2(x.getDate());
+state.dh = {...SAMPLE_DH, ...(state.dh || {})};
+// fill 24 h selects
+['h1','h2'].forEach(k => { const el = document.getElementById('dh_' + k);
+  if (k === 'h2') el.add(new Option('—', ''));
+  for (let h = 0; h < 24; h++) el.add(new Option(pad2(h), pad2(h))); });
+['m1','m2'].forEach(k => { const el = document.getElementById('dh_' + k);
+  for (let m = 0; m < 60; m += 5) el.add(new Option(pad2(m), pad2(m))); });
+// a date range only allows the short formats C and D
+function fmtLabels(){
+  const a = pd(state.dh.from) || pd(ISO(new Date()));
+  const names = {long:'A', weekday:'B', short:'C', num:'D'};
+  [...document.getElementById('dh_fmt').options].forEach(o => { o.textContent = names[o.value] + ': ' + fmtDate(a, null, o.value, false); });
+}
+function syncFmtOptions(){
+  fmtLabels();
+  const range = !!(state.dh.from && state.dh.to && state.dh.to !== state.dh.from);
+  const sel = document.getElementById('dh_fmt');
+  [...sel.options].forEach(o => { const off = range && (o.value === 'long' || o.value === 'weekday'); o.disabled = off; o.hidden = off; });
+  if (range && (state.dh.fmt === 'long' || state.dh.fmt === 'weekday')){ state.dh.fmt = 'short'; sel.value = 'short'; }
+}
+function dateText(){ const g = state.dh; return fmtDate(pd(g.from), pd(g.to), g.fmt, g.year); }
+function timeText(){ const g = state.dh; return fmtTime(g.h1 ? g.h1 + ':' + g.m1 : '', g.h2 ? g.h2 + ':' + g.m2 : '', g.tfmt); }
+const DH = ['from','to','fmt','year','h1','m1','h2','m2','tfmt'];
+DH.forEach(k => {
+  const el = document.getElementById('dh_' + k);
+  if (el.type === 'checkbox') el.checked = !!state.dh[k]; else el.value = state.dh[k] ?? '';
+  el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input', () => {
+    state.dh[k] = el.type === 'checkbox' ? el.checked : el.value;
+    if (k === 'from' || k === 'to') syncFmtOptions();
+    save(); render();
+  });
+});
+syncFmtOptions();
+
+document.getElementById('photoBtn').onclick = () => document.getElementById('photo').click();
+document.getElementById('photo').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const msg = document.getElementById('photoName');
+    const t = tplById(state.tpl);
+    // frame to fill: this layout's, or the smallest photo frame if this layout has none
+    const fr = t.photoOptional ? null : t.photo ? FRAMES[t.id] : T.filter(x => x.photo).map(x => FRAMES[x.id]).filter(Boolean).sort((a, b) => a.w*a.h - b.w*b.h)[0];
+    const iw = img.naturalWidth, ih = img.naturalHeight, size = `${iw}×${ih} px`;
+    const fills = !fr || (iw >= fr.w - 1 && ih >= fr.h - 1);
+    // Magic fit shows the whole photo un-enlarged: it needs to match the box on one side only
+    const mp = fr ? magicParts(fr.x, fr.y, fr.w, fr.h, fr.split).main : null;
+    const magicOk = mp && iw >= mp.w - 1 && ih >= mp.h - 1;
+    if (!fills && !magicOk){
+      msg.textContent = L(`Rejected: ${size} is too small. This layout needs at least ${Math.ceil(fr.w)}×${Math.ceil(fr.h)} px, or ${Math.ceil(mp.w)}×${Math.ceil(mp.h)} px for Magic fit.`, `Rechazada: ${size} es muy chica. Este diseño necesita al menos ${Math.ceil(fr.w)}×${Math.ceil(fr.h)} px, o ${Math.ceil(mp.w)}×${Math.ceil(mp.h)} px para el ajuste mágico.`);
+      msg.classList.add('bad'); e.target.value = ''; return;
+    }
+    photo = img; isPlaceholder = false; detail = findDetail(img); document.getElementById('nextPh').style.display = 'none';
+    if (fills){ msg.classList.remove('bad'); msg.textContent = `${f.name} · ${size}`; }
+    else {
+      if (t.photo) state.settings[t.id] = {...(state.settings[t.id] || {}), magic:true};
+      msg.classList.add('bad');
+      msg.textContent = L(`Accepted with Magic fit: ${size} can't fill this layout's ${Math.ceil(fr.w)}×${Math.ceil(fr.h)} px box without being enlarged, which would look soft. Magic fit splits the box on the layout's grid: the photo fills the larger section at full sharpness and a zoomed, blurred detail fills the other.`, `Aceptada con ajuste mágico: ${size} no llena la caja de ${Math.ceil(fr.w)}×${Math.ceil(fr.h)} px de este diseño sin agrandarse, y se vería blanda. El ajuste mágico divide la caja sobre la retícula: la foto llena la sección grande con toda su nitidez y un detalle ampliado y desenfocado llena la otra.`) + (t.photo ? L(' Magic fit is now on for this layout.', ' El ajuste mágico quedó activado en este diseño.') : '');
+      save();
+    }
+    render();
+  };
+  img.src = URL.createObjectURL(f);
+});
+document.getElementById('clearPhoto').onclick = () => { photo = placeholderImg; isPlaceholder = !!placeholderImg; if (photo) detail = findDetail(photo); document.getElementById('photo').value = ''; const m = document.getElementById('photoName'); m.textContent = ''; m.classList.remove('bad'); showPhotoName(); render(); };
+document.getElementById('nextPh').onclick = () => loadPlaceholder(phIndex + 1);
+document.getElementById('magic').onclick = () => {
+  if (document.getElementById('magic').classList.contains('locked')) return deny(document.getElementById('magic').dataset.why); const t = tplById(state.tpl); setS('magic', !settingsFor(t).magic); };
+
+// most detailed area of the photo: highest edge energy in a sliding window
+function findDetail(img){
+  const S = 160, k = S / Math.max(img.naturalWidth, img.naturalHeight);
+  const w = Math.max(8, Math.round(img.naturalWidth*k)), h = Math.max(8, Math.round(img.naturalHeight*k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, w, h);
+  const p = x.getImageData(0, 0, w, h).data, g = new Float32Array(w*h);
+  for (let i = 0; i < w*h; i++) g[i] = p[i*4]*.299 + p[i*4+1]*.587 + p[i*4+2]*.114;
+  const I = new Float64Array((w+1)*(h+1));
+  for (let yy = 1; yy < h - 1; yy++) for (let xx = 1; xx < w - 1; xx++){
+    const i = yy*w + xx, e = Math.abs(g[i+1] - g[i-1]) + Math.abs(g[i+w] - g[i-w]);
+    I[(yy+1)*(w+1) + xx+1] = e;
+  }
+  for (let yy = 1; yy <= h; yy++) for (let xx = 1; xx <= w; xx++)
+    I[yy*(w+1)+xx] += I[(yy-1)*(w+1)+xx] + I[yy*(w+1)+xx-1] - I[(yy-1)*(w+1)+xx-1];
+  const win = Math.max(4, Math.round(Math.min(w, h)/4));
+  let best = -1, bx = w/2, by = h/2;
+  for (let yy = 0; yy + win <= h; yy += 2) for (let xx = 0; xx + win <= w; xx += 2){
+    const sum = I[(yy+win)*(w+1)+xx+win] - I[yy*(w+1)+xx+win] - I[(yy+win)*(w+1)+xx] + I[yy*(w+1)+xx];
+    if (sum > best){ best = sum; bx = xx + win/2; by = yy + win/2; }
+  }
+  return {x:bx/w, y:by/h};
+}
+
+// drag to move, scroll / pinch to zoom
+function toCanvas(e){ const r = stage.getBoundingClientRect(); return {x:(e.clientX - r.left)*W/r.width, y:(e.clientY - r.top)*H/r.height}; }
+const inRect = (p, r) => r && p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+function inPhoto(p){ return photo && inRect(p, STAGE_PHOTO); }
+function inSide(p){ return photo && inRect(p, STAGE_SIDE); }
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  const p = toCanvas(e); const side = inSide(p); if (!side && !inPhoto(p)) return;
+  const s = settingsFor(tplById(state.tpl));
+  drag = {x:p.x, y:p.y, px:s.px, py:s.py, side, dcx:s.dcx ?? detail.x, dcy:s.dcy ?? detail.y}; stage.setPointerCapture(e.pointerId); stage.style.cursor = 'grabbing';
+});
+stage.addEventListener('pointermove', e => {
+  const p = toCanvas(e);
+  if (!drag){ stage.style.cursor = inPhoto(p) || inSide(p) ? 'grab' : ''; return; }
+  const id = state.tpl, cur = state.settings[id] || {};
+  if (drag.side){
+    const r = STAGE_SIDE; if (!r) return;
+    const c01 = v => Math.max(0, Math.min(1, v));
+    state.settings[id] = {...cur, dcx:c01(drag.dcx - (p.x - drag.x)/(r.ds*photo.naturalWidth)), dcy:c01(drag.dcy - (p.y - drag.y)/(r.ds*photo.naturalHeight))};
+    render(); return;
+  }
+  const r = STAGE_PHOTO; if (!r) return;
+  const clamp = v => Math.max(0, Math.min(100, v));
+  state.settings[id] = {...cur,
+    px: r.dw > r.w + 1 ? clamp(drag.px + (p.x - drag.x)/(r.w - r.dw)*100) : (cur.px ?? 50),
+    py: r.dh > r.h + 1 ? clamp(drag.py + (p.y - drag.y)/(r.h - r.dh)*100) : (cur.py ?? 50)};
+  render();
+});
+stage.addEventListener('pointerup', () => { if (drag){ drag = null; stage.style.cursor = 'grab'; save(); } });
+stage.addEventListener('wheel', e => {
+  const p = toCanvas(e);
+  if (inSide(p)){
+    e.preventDefault();
+    const s = settingsFor(tplById(state.tpl));
+    setS('dzoom', Math.max(100, Math.min(800, Math.round((s.dzoom || 300) * Math.exp(-e.deltaY*(e.ctrlKey ? 0.01 : 0.002))))));
+    return;
+  }
+  if (!inPhoto(p)) return;
+  e.preventDefault();
+  const s = settingsFor(tplById(state.tpl)), mz = maxZoom(STAGE_PHOTO);
+  const z = Math.max(100, Math.min(mz, Math.round(s.zoom * Math.exp(-e.deltaY*(e.ctrlKey ? 0.01 : 0.002)))));
+  setS('zoom', z);
+}, {passive:false});
+
+document.getElementById('export').onclick = () => {
+  if (document.getElementById('export').classList.contains('locked')) return deny(document.getElementById('export').dataset.why);
+  const t = tplById(state.tpl);
+  const slug = (state.data.title || 'poster').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40) || 'poster';
+  doRender();
+  // the poster is made now, but only downloads once the credit is copied
+  stage.toBlob(b => { PENDING = {blob:b, name:`${slug}_${t.id}_@mxwlsn.jpg`}; }, 'image/jpeg', 0.95);
+  document.getElementById('creditText').textContent = L('Please credit @mxwlsn in your poster, or pay him $20,000,000 (USD) if you prefer not to.', 'Por favor, dale crédito a @mxwlsn en tu póster, o pagale US$20.000.000 si preferís no hacerlo.')
+    + '\n\n' + creditLine();
+  document.getElementById('creditOk').textContent = L('OK, copy credit', 'OK, copiar crédito');
+  document.getElementById('creditCancel').textContent = L('Cancel', 'Cancelar');
+  document.getElementById('credit').classList.add('on');
+};
+let PENDING = null;
+const creditLine = () => L('Poster made with Grid Machine by @mxwlsn', 'Póster hecho con Grid Machine por @mxwlsn');
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; } catch(e){}
+  const ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch(e){} ta.remove(); return ok;
+}
+function download(){
+  if (!PENDING) return setTimeout(download, 50);          // the JPG may still be encoding
+  const a = document.createElement('a'); a.href = URL.createObjectURL(PENDING.blob); a.download = PENDING.name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000); PENDING = null;
+}
+
+// static text: every text node and placeholder/title whose English is in STATIC_ES
+let STATIC_NODES = null;
+function applyStatic(){
+  if (!STATIC_NODES){
+    STATIC_NODES = [];
+    const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n; while ((n = walk.nextNode())){ const k = n.nodeValue.trim(); if (k && STATIC_ES[k]) STATIC_NODES.push({n, k, raw:n.nodeValue}); }
+    document.querySelectorAll('[placeholder],[title]').forEach(el => ['placeholder','title'].forEach(a => { const k = el.getAttribute(a); if (k && STATIC_ES[k]) STATIC_NODES.push({el, a, k}); }));
+  }
+  STATIC_NODES.forEach(x => {
+    const v = LANG === 'es' ? STATIC_ES[x.k] : x.k;
+    if (x.n) x.n.nodeValue = x.raw.replace(x.k, v); else x.el.setAttribute(x.a, v);
+  });
+  document.documentElement.lang = LANG;
+  document.title = L('Grid Machine by @mxwlsn', 'Grid Machine por @mxwlsn');
+  document.querySelectorAll('#langBox button').forEach(b => b.classList.toggle('on', b.dataset.l === LANG));
+}
+let FONT_OK = null;
+function setLang(l){
+  LANG = l; try { localStorage.setItem('minimalist:lang', l); } catch(e){}
+  applyStatic();
+  if (FONT_OK !== null) document.getElementById('fontState').textContent = FONT_OK ? L('Neue Haas Grotesk loaded', 'Neue Haas Grotesk cargada') : L('Adobe Fonts not loaded: using Helvetica fallback. Check the connection or kit trb0tce.', 'Adobe Fonts no cargó: se usa Helvetica. Revisá la conexión o el kit trb0tce.');
+  document.getElementById('exHead').textContent = BRIEF ? L('Your brief in this layout', 'Tu brief en este diseño') : L('Examples for this layout', 'Ejemplos para este diseño');
+  document.querySelectorAll('textarea').forEach(el => { el.dataset.sized = ''; });
+  drawRows(); showPhotoName(); checkAI();
+  document.getElementById('briefNote').textContent = ''; document.getElementById('exNote').textContent = '';
+  render();
+}
+document.querySelectorAll('#langBox button').forEach(b => b.onclick = () => setLang(b.dataset.l));
+applyStatic();
+document.getElementById('creditOk').onclick = async () => {
+  const ok = await copyText(creditLine());
+  document.getElementById('credit').classList.remove('on');
+  download();
+  toast(ok ? L('Credit copied. Paste it with your poster.', 'Crédito copiado. Pegalo junto a tu póster.') : L('Couldn’t copy automatically. The credit is: ', 'No se pudo copiar. El crédito es: ') + (ok ? '' : creditLine()));
+};
+document.getElementById('creditCancel').onclick = () => { PENDING = null; document.getElementById('credit').classList.remove('on'); };
+
+/* ============================================================
+   FONTS: wait for Adobe Fonts before drawing
+   ============================================================ */
+async function loadFonts(){
+  const el = document.getElementById('fontState');
+  const jobs = [];
+  WEIGHTS.forEach(w => jobs.push(document.fonts.load(`${w} 100px ${DISP}`)));
+  [400,500,700].forEach(w => jobs.push(document.fonts.load(`${w} 100px ${TEXT}`)));
+  try { await Promise.race([Promise.all(jobs), new Promise(r => setTimeout(r, 6000))]); } catch(e){}
+  const ok = document.fonts.check(`500 100px ${DISP}`) && [...document.fonts].some(f => f.family.replace(/"/g,'') === DISP && f.status === 'loaded');
+  FONT_OK = ok; el.textContent = ok ? L('Neue Haas Grotesk loaded', 'Neue Haas Grotesk cargada') : L('Adobe Fonts not loaded: using Helvetica fallback. Check the connection or kit trb0tce.', 'Adobe Fonts no cargó: se usa Helvetica. Revisá la conexión o el kit trb0tce.');
+  el.classList.toggle('bad', !ok);
+  const mc = document.createElement('canvas').getContext('2d'); mc.font = `500 1000px ${DISP}${STACK}`;
+  CAP = mc.measureText('H').actualBoundingBoxAscent / 1000 || 0.72;
+  render();
+}
+document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => render());
+render();
+window.addEventListener('load', loadFonts);
+</script>
+</body>
+</html>
