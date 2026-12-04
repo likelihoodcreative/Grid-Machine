@@ -224,6 +224,7 @@
     <h2 style="margin-top:0">Layouts</h2>
     <div class="thumbs" id="thumbs"></div>
     <div class="warn" id="warn"></div>
+    <div class="row" style="margin-top:6px"><button id="trimFit" style="display:none">Delete content that doesn't fit this layout</button></div>
 
     <h2>Colour</h2>
     <div class="row" id="schemes">
@@ -252,7 +253,7 @@ const W = 2160, H = 2700;
 /* ---------- language: Spanish / English interface ---------- */
 let LANG = (() => { try { const v = localStorage.getItem('minimalist:lang'); if (v) return v; } catch(e){} return /^es/i.test(navigator.language || '') ? 'es' : 'en'; })();
 const L = (en, es) => (LANG === 'es' ? es : en);
-const STATIC_ES = {"Loading fonts…": "Cargando tipografías…", "Load sample text": "Cargar texto de ejemplo", "Clear all text": "Borrar todo el texto", "Organise into fields": "Ordenar en campos", "Upload .txt": "Subir .txt", "Examples for this layout": "Ejemplos para este diseño", "Show me the optimum": "Mostrame el óptimo", "Show me the maximum": "Mostrame el máximo", "Show me the minimum": "Mostrame el mínimo", "Restore my text": "Recuperar mi texto", "Event info": "Datos del evento", "Title": "Título", "Subtitle": "Subtítulo", "optional": "opcional", "Venue": "Lugar", "Address": "Dirección", "Names / lineup": "Nombres / lineup", "+ Add row": "+ Agregar fila", "Body text": "Texto", "Wrap words in *asterisks* to set them grey (Bleed index).": "Poné palabras entre *asteriscos* para que salgan en gris (Bleed index).", "Contact": "Contacto", "Small print": "Letra chica", "Line breaks you type in Title and Address are kept.": "Se respetan los saltos de línea en Título y Dirección.", "Photo": "Foto", "Upload photo": "Subir foto", "Remove photo": "Quitar foto", "Next placeholder photo": "Siguiente foto de muestra", "Drag the photo on the poster to move it, scroll or pinch to zoom.": "Arrastrá la foto en el póster para moverla; usá la rueda o pellizcá para el zoom.", "Photo section": "Sección foto", "Blurred section": "Sección desenfocada", "Film": "Película", "No film": "Sin película", "Ilford HP5 Plus 400 (black and white)": "Ilford HP5 Plus 400 (blanco y negro)", "Contrast": "Contraste", "Blur": "Desenfoque", "Photo as full-bleed background": "Foto de fondo a sangre", "None": "Ninguno", "Layouts": "Diseños", "Colour": "Color", "Black / cream": "Negro / crema", "White / black": "Blanco / negro", "Black / grey": "Negro / gris", "Adjust": "Ajustes", "(saved per layout)": "(se guarda por diseño)", "Headline size": "Tamaño del titular", "Weight": "Peso", "Headline offset": "Desplazamiento del titular", "Horizontal": "Horizontal", "Vertical": "Vertical", "Reset layout": "Restablecer diseño", "Export JPG": "Exportar JPG", "Delete problems to download": "Borrá los problemas para descargar", "Delete problems": "Borrar problemas", "Show me anyway": "Mostrame igual", "Paste a brief or caption: title, date, time, place, description…": "Pegá un brief o un texto: título, fecha, hora, lugar, descripción…", "Previous layout (←)": "Diseño anterior (←)", "Next layout (→)": "Diseño siguiente (→)", "Dismiss": "Cerrar", "Date": "Fecha", "Until": "Hasta", "Format": "Formato", "Year": "Año", "Time": "Hora", "Time format": "Formato hora", "Mark": "Isotipo", "by @mxwlsn": "por @mxwlsn"};
+const STATIC_ES = {"Loading fonts…": "Cargando tipografías…", "Load sample text": "Cargar texto de ejemplo", "Clear all text": "Borrar todo el texto", "Organise into fields": "Ordenar en campos", "Upload .txt": "Subir .txt", "Examples for this layout": "Ejemplos para este diseño", "Show me the optimum": "Mostrame el óptimo", "Show me the maximum": "Mostrame el máximo", "Show me the minimum": "Mostrame el mínimo", "Restore my text": "Recuperar mi texto", "Event info": "Datos del evento", "Title": "Título", "Subtitle": "Subtítulo", "optional": "opcional", "Venue": "Lugar", "Address": "Dirección", "Names / lineup": "Nombres / lineup", "+ Add row": "+ Agregar fila", "Body text": "Texto", "Wrap words in *asterisks* to set them grey (Bleed index).": "Poné palabras entre *asteriscos* para que salgan en gris (Bleed index).", "Contact": "Contacto", "Small print": "Letra chica", "Line breaks you type in Title and Address are kept.": "Se respetan los saltos de línea en Título y Dirección.", "Photo": "Foto", "Upload photo": "Subir foto", "Remove photo": "Quitar foto", "Next placeholder photo": "Siguiente foto de muestra", "Drag the photo on the poster to move it, scroll or pinch to zoom.": "Arrastrá la foto en el póster para moverla; usá la rueda o pellizcá para el zoom.", "Photo section": "Sección foto", "Blurred section": "Sección desenfocada", "Film": "Película", "No film": "Sin película", "Ilford HP5 Plus 400 (black and white)": "Ilford HP5 Plus 400 (blanco y negro)", "Contrast": "Contraste", "Blur": "Desenfoque", "Photo as full-bleed background": "Foto de fondo a sangre", "None": "Ninguno", "Layouts": "Diseños", "Colour": "Color", "Black / cream": "Negro / crema", "White / black": "Blanco / negro", "Black / grey": "Negro / gris", "Adjust": "Ajustes", "(saved per layout)": "(se guarda por diseño)", "Headline size": "Tamaño del titular", "Weight": "Peso", "Headline offset": "Desplazamiento del titular", "Horizontal": "Horizontal", "Vertical": "Vertical", "Reset layout": "Restablecer diseño", "Export JPG": "Exportar JPG", "Delete problems to download": "Borrá los problemas para descargar", "Delete problems": "Borrar problemas", "Show me anyway": "Mostrame igual", "Paste a brief or caption: title, date, time, place, description…": "Pegá un brief o un texto: título, fecha, hora, lugar, descripción…", "Previous layout (←)": "Diseño anterior (←)", "Next layout (→)": "Diseño siguiente (→)", "Dismiss": "Cerrar", "Date": "Fecha", "Until": "Hasta", "Format": "Formato", "Year": "Año", "Time": "Hora", "Time format": "Formato hora", "Mark": "Isotipo", "by @mxwlsn": "por @mxwlsn", "Delete content that doesn't fit this layout": "Borrar lo que no entra en este diseño"};
 const DISP = 'neue-haas-grotesk-display', TEXT = 'neue-haas-grotesk-text';
 const STACK = ', "Helvetica Neue", Helvetica, Arial, sans-serif';
 let CAP = 0.72;                         // cap height ratio, measured once fonts load
@@ -1468,6 +1469,7 @@ function renderUI(t, s, scheme, d){
   (BROKEN[t.id] || []).slice(0, 3).forEach(m => msgs.push(m.msg));
   if (r.notes.length) msgs.push(r.notes.join(', ') + '.');
   document.getElementById('warn').textContent = msgs.join(' ');
+  document.getElementById('trimFit').style.display = r.ok ? 'none' : '';
   document.querySelectorAll('#schemes button').forEach(b => b.classList.toggle('on', b.dataset.s === scheme));
   const set = (id, v, label) => { const el = document.getElementById('s_' + id); if (el.type === 'checkbox') el.checked = !!v; else el.value = v; const o = document.getElementById('v_' + id); if (o) o.textContent = label ?? v; };
   set('scale', s.scale, s.scale + '%');
@@ -1943,6 +1945,34 @@ function syncForm(){
   syncFmtOptions();
 }
 document.getElementById('fixBtn').onclick = deleteProblems;
+// clear what this layout doesn't show, cut what's over its limits, then fix any collisions
+document.getElementById('trimFit').onclick = () => {
+  const t = tplById(state.tpl), LIM = t.limits || {}, d = parsed(), gone = [], cutF = [];
+  if (!backup) backup = {data:{...state.data}, dh:{...state.dh}};
+  for (const f of FIELDS){
+    const filled = f === 'lineup' ? d.lineup.length > 0 : !!d[f];
+    if (!filled) continue;
+    if (!t.fields.includes(f)){
+      if (f === 'date'){ state.dh.from = ''; state.dh.to = ''; }
+      else if (f === 'time'){ state.dh.h1 = ''; state.dh.h2 = ''; }
+      else state.data[f] = '';
+      gone.push(LABELS[f]); continue;
+    }
+    if (f === 'lineup' && LIM.lineup && d.lineup.length > LIM.lineup){
+      state.data.lineup = d.lineup.slice(0, LIM.lineup).map(r => r.name + ' | ' + r.detail).join('\n'); cutF.push(LABELS[f]); continue;
+    }
+    if (LIM[f] && (state.data[f] || '').length > LIM[f]){
+      state.data[f] = f === 'body' ? fitSentences(state.data[f], LIM[f]) : cut(state.data[f], LIM[f]); cutF.push(LABELS[f]);
+    }
+  }
+  syncForm(); save(); doRender();
+  if ((BROKEN[state.tpl] || []).length) deleteProblems();
+  render();
+  document.getElementById('exRestore').style.display = '';
+  const msg = [gone.length ? L(`Deleted: ${gone.join(', ')}.`, `Borrado: ${gone.join(', ')}.`) : '', cutF.length ? L(`Shortened: ${cutF.join(', ')}.`, `Acortado: ${cutF.join(', ')}.`) : ''].filter(Boolean).join(' ');
+  document.getElementById('exNote').textContent = msg;
+  toast((msg || L('Nothing to delete.', 'Nada para borrar.')) + L(' Restore my text brings it back.', ' Recuperar mi texto lo trae de vuelta.'));
+};
 document.getElementById('needFix').onclick = deleteProblems;
 document.getElementById('showAnyway').onclick = () => { SHOW_FOR = state.tpl; render(); toast(L('Showing the layout with its problems. Export stays off until they are fixed.', 'Se muestra el diseño con sus problemas. No se puede exportar hasta corregirlos.')); };
 document.getElementById('exOpt').onclick = () => applyExample('opt');
